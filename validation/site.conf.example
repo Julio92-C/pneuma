@@ -1,0 +1,31 @@
+# Site settings for validation/run_validation.sh. Copy to validation/site.conf (git ignores it) and edit.
+# Plain bash assignments, read before cohorts/<cohort>.conf. Nothing in site.conf is committed.
+
+MAIL=you@example.org                              # Slurm BEGIN / END / FAIL mail
+MODULES="ucl-stack/2026-07 apptainer"             # module load ..., in this order (Myriad-ng)
+JAVA17=$HOME/Scratch/envs/java17                  # Nextflow needs Java 17+: conda create -p <here> -c conda-forge openjdk=17
+SINGULARITY_CACHE=$HOME/Scratch/singularity_cache
+
+# Databases (shared by all cohorts)
+DB_DIR=$HOME/Scratch/pneuma_db                    # --build_databases output: geNomad, MOB-suite, medaka/ models
+GENOMAD_DB=$DB_DIR/genomad_db
+KRAKEN2_DB=/path/to/k2_pluspf_08gb                # with database300mers.kmer_distrib (Bracken, ONT reads)
+TAXDUMP=/path/to/taxdump                          # nodes.dmp, names.dmp
+ABRICATE_DB=/path/to/abricate/db                  # card, vfdb, plasmidfinder
+HOST_HUMAN=/path/to/GCF_000001405.40_GRCh38.p14_genomic.fna.gz
+HOST_CHICKEN=/path/to/GCF_016699485.2_bGalGal1.mat.broiler.GRCg7b_genomic.fna.gz
+
+# Cohorts: run folder (job log, work dir, results), samplesheet and metadata.
+# *_SAMPLESHEET_MD5 (optional): md5sum of the copy you mean to run; check refuses any other file.
+LUNG_RUN_DIR=/path/to/lung_run
+LUNG_SAMPLESHEET=$LUNG_RUN_DIR/samplesheet.csv
+LUNG_SAMPLESHEET_MD5=
+LUNG_METADATA=$LUNG_RUN_DIR/metadata.csv
+
+HOSPITAL_RUN_DIR=/path/to/hospital_run            # holds ena_runs.tsv and raw/<SRA alias>.fastq.gz
+HOSPITAL_METADATA=$HOSPITAL_RUN_DIR/inputs_from_laptop/hospital_metadata.csv
+
+CHICKEN_RUN_DIR=/path/to/chicken_run
+CHICKEN_SAMPLESHEET=$CHICKEN_RUN_DIR/pneuma_samplesheet.csv
+CHICKEN_SAMPLESHEET_MD5=
+CHICKEN_METADATA=$CHICKEN_RUN_DIR/chicken_metadata.csv

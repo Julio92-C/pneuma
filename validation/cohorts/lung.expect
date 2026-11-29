@@ -1,0 +1,12 @@
+metric	op	value	tol	on_fail	note
+read_plasmid_pct.evidence_rule	approx	2.6	2	FAIL	read-level plasmid calls with the evidence rule; 137-sample prototype (whole cohort may shift)
+read_plasmid_pct.score_only	approx	13.1	2	FAIL	the same from geNomad scores alone; 137-sample prototype
+never_plasmid[patA]	eq	0		FAIL	chromosomal efflux gene, never plasmid
+never_plasmid[patB]	eq	0		FAIL	chromosomal efflux gene, never plasmid
+never_plasmid[pmrA]	eq	0		FAIL	chromosomal gene, never plasmid
+never_plasmid[macB]	eq	0		FAIL	chromosomal gene, never plasmid
+intrinsic_variant_called_plasmid	eq	0		FAIL	negative control: CARD protein-variant models never plasmid
+replicon_called_chromosome	eq	0		FAIL	negative control: a replicon hit is never chromosome
+manifest.genomad_db_rows	eq	1		FAIL	exactly one geNomad row in the run manifest
+multiqc.context_section	eq	1		FAIL	MultiQC has the Genomic context section
+log_lines[configuration problem]	eq	0		FAIL	thin samples: Flye says "produced no output", never "configuration problem"
