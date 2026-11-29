@@ -36,7 +36,7 @@ def _need_files(problems, key, folder, files, why):
             problems.append("params %s: %s has no %s (expected %s)" % (key, folder, f, why))
 
 
-def check(params_path, samplesheet_md5=None):
+def check(params_path, samplesheet_md5=None, metadata_md5=None):
     p = read_params(params_path)
     problems, info = [], []
     for key, val in p.items():
@@ -85,6 +85,11 @@ def check(params_path, samplesheet_md5=None):
 
     meta = p.get("meridian_metadata")
     if meta and os.path.isfile(meta):
+        mmd5 = hashlib.md5(open(meta, "rb").read()).hexdigest()
+        if metadata_md5 and mmd5 != metadata_md5:
+            problems.append("meridian_metadata %s: md5 %s, expected %s (not the copy you meant: copy it again)"
+                            % (meta, mmd5, metadata_md5))
+        info.append("metadata: %s, md5 %s" % (meta, mmd5))
         with open(meta, newline="", encoding="utf-8-sig") as fh:
             mrows = list(csv.DictReader(fh))
         mcols = list(mrows[0].keys()) if mrows else []
@@ -104,8 +109,9 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("params")
     ap.add_argument("--samplesheet-md5")
+    ap.add_argument("--metadata-md5")
     a = ap.parse_args(argv)
-    problems, info = check(a.params, a.samplesheet_md5)
+    problems, info = check(a.params, a.samplesheet_md5, a.metadata_md5)
     for i in info:
         print(i)
     if problems:

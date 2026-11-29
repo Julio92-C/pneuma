@@ -84,7 +84,7 @@ do_check() {
     if [ -d "$RUN_DIR" ]; then
         write_params
         echo "-- inputs ($PARAMS)"
-        python3 "$VDIR/lib/check_inputs.py" "$PARAMS" ${SAMPLESHEET_MD5:+--samplesheet-md5 "$SAMPLESHEET_MD5"} \
+        python3 "$VDIR/lib/check_inputs.py" "$PARAMS" ${SAMPLESHEET_MD5:+--samplesheet-md5 "$SAMPLESHEET_MD5"} ${METADATA_MD5:+--metadata-md5 "$METADATA_MD5"} \
             || problems+=("inputs not ready (list above)")
     fi
 

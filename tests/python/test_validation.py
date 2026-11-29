@@ -244,6 +244,12 @@ def test_group_column_missing_from_metadata(tmp_path):
     assert any("type" in p and "column" in p for p in problems)
 
 
+def test_metadata_checksum(tmp_path):
+    params, _ = make_inputs(tmp_path)
+    problems, _ = check_inputs.check(params, metadata_md5="f" * 32)
+    assert any("meridian_metadata" in p and "md5" in p and "f" * 32 in p for p in problems)
+
+
 def test_samplesheet_checksum(tmp_path):
     params, sheet = make_inputs(tmp_path)
     problems, _ = check_inputs.check(params, samplesheet_md5="0" * 32)

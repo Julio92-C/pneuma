@@ -16,11 +16,12 @@ HOST_HUMAN=/path/to/GCF_000001405.40_GRCh38.p14_genomic.fna.gz
 HOST_CHICKEN=/path/to/GCF_016699485.2_bGalGal1.mat.broiler.GRCg7b_genomic.fna.gz
 
 # Cohorts: run folder (job log, work dir, results), samplesheet and metadata.
-# *_SAMPLESHEET_MD5 (optional): md5sum of the copy you mean to run; check refuses any other file.
+# *_SAMPLESHEET_MD5, *_METADATA_MD5 (optional): md5sum of the copy you mean to run; check refuses any other file.
 LUNG_RUN_DIR=/path/to/lung_run
 LUNG_SAMPLESHEET=$LUNG_RUN_DIR/samplesheet.csv
 LUNG_SAMPLESHEET_MD5=
 LUNG_METADATA=$LUNG_RUN_DIR/metadata.csv
+LUNG_METADATA_MD5=
 
 HOSPITAL_RUN_DIR=/path/to/hospital_run            # holds ena_runs.tsv and raw/<SRA alias>.fastq.gz
 HOSPITAL_METADATA=$HOSPITAL_RUN_DIR/inputs_from_laptop/hospital_metadata.csv
