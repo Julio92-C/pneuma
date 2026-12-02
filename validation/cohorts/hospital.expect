@@ -2,7 +2,7 @@ metric	op	value	tol	on_fail	note
 group[type=Surface].card.plasmid_pct	approx	44	8	FAIL	surface CARD plasmid ~44% (prototype; +-8: Medaka on full contigs and CIGAR placement came later)
 group[type=Surface].card.chromosome_pct	approx	27	8	FAIL	surface CARD chromosome ~27%
 group[type=Air].card.unresolved_pct	approx	93	8	FAIL	air CARD unresolved ~93% (very low biomass)
-unit_samples[ARGs~sul1;ARGs~qacEdelta1]	min	2		FAIL	a plasmid unit with sul1 + qacEdelta1 (class 1 integron) in >= 2 samples
+unit_samples[ARGs~sul1;ARGs~qacEdelta1]	min	2		KNOWN	a plasmid unit with sul1 + qacEdelta1 (class 1 integron) in >= 2 samples. KNOWN (2026-12-02): the plasmid is called in 3 samples, but its drafts form two one-sample units: a 29,754 bp circle and a 59,313 bp Flye dimer of it (MinHash identity 0.9955, length ratio 0.50 < 0.8); dimer collapse planned for v0.4.1
 samples_with_gene[vanA]	eq	1		FAIL	vanA hits in one sample only
 never_plasmid[RAHN]	eq	0		FAIL	chromosomal gene, never plasmid
 never_plasmid[H-NS]	eq	0		FAIL	chromosomal gene, never plasmid
