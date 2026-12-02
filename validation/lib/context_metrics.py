@@ -53,15 +53,23 @@ class Results:
                 m["%s.final.%s_pct" % (db, c)] = _pct(sum(h["final_context"] == c for h in rows), len(rows))
             m["%s.on_contig_pct" % db] = _pct(sum(h["contig_context"] != "no_contig_match" for h in rows), len(rows))
             m["%s.final_from_contig_pct" % db] = _pct(sum(h["context_source"] == "contig" for h in rows), len(rows))
+        # read-level plasmid calls, pooled over the context databases and per database (loci_reads_<db>[_score_only].tsv).
+        # Replicon (plasmidfinder) reads are plasmid by the evidence rule, so the pooled number is not comparable with
+        # a CARD-only prototype: use read_plasmid_pct.card.* for that.
         for rule, suffix in (("evidence_rule", False), ("score_only", True)):
-            hits = plasmid = 0
+            per = {db: [0, 0] for db in DATABASES}
             for f in glob.glob(os.path.join(self.folder, "context", "reads", "loci_reads_*.tsv")):
                 if f.endswith("_score_only.tsv") != suffix:
                     continue
+                db = re.sub(r"_score_only$", "", os.path.basename(f)[len("loci_reads_"):-len(".tsv")])
                 rows = _tsv(f)
-                hits += len(rows)
-                plasmid += sum(r["category"] == "plasmid" for r in rows)
-            m["read_plasmid_pct.%s" % rule] = _pct(plasmid, hits)
+                c = per.setdefault(db, [0, 0])
+                c[0] += len(rows)
+                c[1] += sum(r["category"] == "plasmid" for r in rows)
+            m["read_plasmid_pct.%s" % rule] = _pct(sum(v[1] for v in per.values()), sum(v[0] for v in per.values()))
+            for db, (n, p) in per.items():
+                m["read_plasmid_pct.%s.%s" % (db, rule)] = _pct(p, n)
+                m["read_hits.%s.%s" % (db, rule)] = n
         both = [h for h in self.hits if h["read_context"] in RESOLVED and h["contig_context"] in RESOLVED]
         m["read_contig_both_resolved"] = len(both)
         m["read_contig_conflict_pct"] = _pct(sum(h["context_conflict"] == "yes" for h in both), len(both))

@@ -1,6 +1,9 @@
 metric	op	value	tol	on_fail	note
-read_plasmid_pct.evidence_rule	approx	2.6	2	FAIL	read-level plasmid calls with the evidence rule; 137-sample prototype (whole cohort may shift)
-read_plasmid_pct.score_only	approx	13.1	2	FAIL	the same from geNomad scores alone; 137-sample prototype
+read_plasmid_pct.card.evidence_rule	approx	2.6	2	FAIL	CARD read-level plasmid calls with the evidence rule; prototype 2026-11-06 (2,606 CARD hits, 92 samples; the whole cohort may shift)
+read_plasmid_pct.card.score_only	approx	13.1	2	FAIL	the same from geNomad scores alone; prototype 2026-11-06
+read_plasmid_pct.evidence_rule	min	0		KNOWN	pooled CARD + VFDB + PlasmidFinder (replicon reads count as plasmid): reported only, no prototype value (was compared with the CARD-only prototype by mistake until 2026-12-02)
+read_plasmid_pct.score_only	min	0		KNOWN	pooled, geNomad scores alone: reported only
+read_hits.card.evidence_rule	min	1		FAIL	CARD hit reads behind the CARD percentages (prototype: 2,606 hits)
 never_plasmid[patA]	eq	0		FAIL	chromosomal efflux gene, never plasmid
 never_plasmid[patB]	eq	0		FAIL	chromosomal efflux gene, never plasmid
 never_plasmid[pmrA]	eq	0		FAIL	chromosomal gene, never plasmid

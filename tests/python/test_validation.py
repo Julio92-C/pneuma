@@ -78,6 +78,18 @@ def test_static_metrics(results):
     assert res.value("multiqc.context_section") == 1
 
 
+def test_read_plasmid_pct_per_database(results):
+    # replicon reads are plasmid by the evidence rule; the pooled number mixes them in, the per-database one does not
+    write_tsv(results / "context" / "reads" / "loci_reads_plasmidfinder.tsv", ["category"], [["plasmid"]] * 4)
+    write_tsv(results / "context" / "reads" / "loci_reads_plasmidfinder_score_only.tsv", ["category"], [["plasmid"]] * 4)
+    res = metrics.Results(results)
+    assert res.value("read_plasmid_pct.card.evidence_rule") == pytest.approx(25.0)
+    assert res.value("read_plasmid_pct.card.score_only") == pytest.approx(50.0)
+    assert res.value("read_plasmid_pct.plasmidfinder.evidence_rule") == pytest.approx(100.0)
+    assert res.value("read_plasmid_pct.evidence_rule") == pytest.approx(62.5)          # pooled: 5 of 8
+    assert res.value("read_plasmid_pct.vfdb.evidence_rule") == 0.0                    # no file: no hits
+
+
 def test_query_metrics(results):
     res = metrics.Results(results)
     assert res.value("never_plasmid[tet(L)]") == 1
