@@ -44,14 +44,24 @@ def load_expectations(path):
     return rows
 
 
+VERIFY_HEADER = re.compile(r"^validation: \S+ \(.*\) \| scripts \S+ \| pipeline \S+ \| ")
+
+
 def _observe(metric, results, log_path):
     m = re.fullmatch(r"log_lines\[(.*)\]", metric)
     if m:
         if not log_path:
             return None
         rx = re.compile(m.group(1))
+        n = 0
         with open(log_path, errors="replace") as fh:
-            return sum(bool(rx.search(line)) for line in fh)
+            for line in fh:
+                # the job's own verify report is appended to the same .o file (run_validation.sh prints this header);
+                # its notes quote the patterns, so only the pipeline part above it is counted
+                if VERIFY_HEADER.match(line):
+                    break
+                n += bool(rx.search(line))
+        return n
     return results.value(metric)
 
 

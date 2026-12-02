@@ -161,6 +161,19 @@ def test_log_metric(results, tmp_path):
     assert [r["status"] for r in rows] == ["FAIL", "PASS"]
 
 
+def test_log_metric_ignores_the_verify_report_appended_to_the_log(results, tmp_path):
+    # the job runs verify at the end with --log on its own .o file, so a later verify reads its own earlier table,
+    # whose notes quote the pattern ("... never \"configuration problem\"")
+    log = tmp_path / "job.o2"
+    log.write_text("Flye produced no output (few reads)\n"
+                   "validation: lung (Lung cohort, v0.4.0) | scripts 2fa3e25 | pipeline 805b74e | 2026-11-30 02:26:55\n"
+                   "PASS   log_lines[configuration problem]  expected = 0  observed 0  "
+                   "thin samples: Flye says \"produced no output\", never \"configuration problem\"\n"
+                   "summary: 9 PASS, 2 FAIL\n")
+    exp = verify.load_expectations(expect_file(tmp_path, ["log_lines[configuration problem]\teq\t0\t\tFAIL\tFlye"]))
+    assert verify.evaluate(exp, metrics.Results(results), log_path=log)[0]["status"] == "PASS"
+
+
 def test_log_metric_without_log_is_skipped(results, tmp_path):
     exp = verify.load_expectations(expect_file(tmp_path, ["log_lines[WARN]\teq\t0\t\tFAIL\tx"]))
     assert verify.evaluate(exp, metrics.Results(results))[0]["status"] == "SKIP"
