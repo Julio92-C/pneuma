@@ -7,6 +7,8 @@
 #   bash validation/run_validation.sh <cohort> submit    check, then sbatch one whole-node job (refuses if check fails)
 #   bash validation/run_validation.sh <cohort> verify    PASS / FAIL against cohorts/<cohort>.expect (also run by the
 #                                    [--log <job .o>]     job when the pipeline ends)
+#   bash validation/run_validation.sh <cohort> table     the four-environment numbers for the write-up (aggregate only;
+#                                                         split by TABLE_SPLIT of the cohort's .conf, if set)
 #
 # Cohorts: cohorts/*.conf (settings) + cohorts/*.expect (expected values). Paths: site.conf (git-ignored; copy
 # site.conf.example). Every step adds a line to validation_log.tsv: date, cohort, step, scripts commit, pipeline
@@ -18,12 +20,12 @@ STEP=${2:-}
 shift 2 2>/dev/null || true
 
 usage() {
-    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
     echo "cohorts: $(cd "$VDIR/cohorts" && ls *.conf 2>/dev/null | sed 's/\.conf$//' | tr '\n' ' ')"
     exit 2
 }
 [ -n "$COHORT" ] && [ -f "$VDIR/cohorts/$COHORT.conf" ] || usage
-case "$STEP" in check|submit|verify) ;; *) usage ;; esac
+case "$STEP" in check|submit|verify|table) ;; *) usage ;; esac
 SITE=${VALIDATION_SITE:-$VDIR/site.conf}            # VALIDATION_SITE / VALIDATION_LOG: for tests
 VLOG=${VALIDATION_LOG:-$VDIR/validation_log.tsv}
 if [ ! -f "$SITE" ]; then
@@ -154,8 +156,19 @@ do_verify() {
     return "$rc"
 }
 
+do_table() {
+    mkdir -p "$RUN_DIR/validation"
+    local out="$RUN_DIR/validation/environment_${COHORT}.tsv"
+    python3 "$VDIR/lib/environment_table.py" "$RUN_DIR/$OUTDIR" "$COHORT" ${TABLE_SPLIT:+"$METADATA" "$TABLE_SPLIT"} | tee "$out"
+    local rc=${PIPESTATUS[0]}
+    echo "written: $out"
+    log_step "$([ "$rc" = 0 ] && echo TABLE || echo ERROR)" "$out"
+    return "$rc"
+}
+
 case "$STEP" in
     check) do_check ;;
     submit) do_submit ;;
     verify) do_verify "$@" ;;
+    table) do_table ;;
 esac

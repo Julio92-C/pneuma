@@ -24,6 +24,7 @@ cd ~/Scratch/pneuma_validation && git pull
 bash validation/run_validation.sh lung check     # seconds; READY or a list of what is missing and what was expected
 bash validation/run_validation.sh lung submit    # check again, then one whole-node Slurm job
 bash validation/run_validation.sh lung verify    # PASS / FAIL table (the job also runs it at the end)
+bash validation/run_validation.sh lung table     # environment numbers for docs/validation.md (hospital: air and surface)
 ```
 
 - `check` loads the modules, checks Slurm, Apptainer, Java 17+, Nextflow and Python, writes the run's params file
@@ -42,6 +43,7 @@ bash validation/run_validation.sh lung verify    # PASS / FAIL table (the job al
 - `cohorts/<cohort>.conf`: pipeline revision, resources, cohort parameters (bash).
 - `cohorts/<cohort>.expect`: expected values (TSV: metric, op `approx|eq|min|max`, value, tol, on_fail `FAIL|KNOWN`,
   note). Metric names: `python3 lib/context_metrics.py <results folder>` lists them.
+- `lib/environment_table.py`: the four-environment comparison (CARD hits, share on a contig, final context, plasmid calls with and without the evidence rule, weak host votes, read N50), aggregate only.
 - `lib/job.sh`: the Slurm job (submitted by `run_validation.sh`; local executor, one node).
 - `lib/myriad_node.config`: Nextflow config for one 36-core node; mounts the job's `$TMPDIR`.
 - `site.conf.example`: site paths; the real `site.conf` is never committed (no private paths or data in git).

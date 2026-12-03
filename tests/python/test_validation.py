@@ -41,8 +41,10 @@ def results(tmp_path):
         ["S2", "card", "sul1", "plasmid", "chromosome", "chromosome", "contig", "yes", "no", "no"],
         ["S2", "plasmidfinder", "rep27", "plasmid", "plasmid", "plasmid", "contig", "no", "no", "no"],
     ])
-    write_tsv(r / "context" / "reads" / "loci_reads_card.tsv", ["category"], [["plasmid"], ["unresolved"], ["unresolved"], ["chromosome"]])
-    write_tsv(r / "context" / "reads" / "loci_reads_card_score_only.tsv", ["category"], [["plasmid"], ["plasmid"], ["unresolved"], ["chromosome"]])
+    write_tsv(r / "context" / "reads" / "loci_reads_card.tsv", ["sample", "category"],
+              [["S1", "plasmid"], ["S1", "unresolved"], ["S2", "unresolved"], ["S2", "chromosome"]])
+    write_tsv(r / "context" / "reads" / "loci_reads_card_score_only.tsv", ["sample", "category"],
+              [["S1", "plasmid"], ["S1", "plasmid"], ["S2", "unresolved"], ["S2", "chromosome"]])
     write_tsv(r / "context" / "plasmid_drafts" / "circular_plasmid_candidates.tsv", ["contig", "repeat"], [["c1", "no"], ["c2", "yes"]])
     write_tsv(r / "mobilome" / "plasmid_units.tsv", ["unit", "n_samples", "replicons", "ARGs"], [
         ["PU001", "16", "rep27_2_repA(pSGG1)", "tet(L);tet(O/W/32/O)"],
@@ -282,3 +284,32 @@ def test_samplesheet_checksum(tmp_path):
     import hashlib
     good = hashlib.md5(sheet.read_bytes()).hexdigest()
     assert check_inputs.check(params, samplesheet_md5=good)[0] == []
+
+
+# ---- environment_table ----
+
+environment_table = load("environment_table")
+
+
+def test_environment_table_splits_a_cohort_by_a_metadata_column(results, tmp_path):
+    # seqkit stats give the read count and N50 per sample
+    for s, n, n50 in (("S1", 100, 4000), ("S2", 300, 2000)):
+        write_tsv(results / "preprocess" / "seqkit" / f"{s}.tsv", ["file", "num_seqs", "N50"], [[f"{s}.fastq.gz", n, n50]])
+    meta = tmp_path / "meta.csv"
+    meta.write_text("sample,type\nS1,Surface\nS2,Air\n")
+
+    rows = environment_table.table(results, "hospital", meta, "type")
+    assert [r["environment"] for r in rows] == ["hospital Air", "hospital Surface"]
+    air, surface = rows
+    assert (surface["samples"], surface["reads"], surface["read_n50_median"]) == (1, 100, 4000)
+    assert surface["card_hits"] == 2 and surface["plasmid_pct"] == pytest.approx(50.0)
+    assert surface["on_contig_pct"] == pytest.approx(50.0)
+    assert surface["read_plasmid_evidence_pct"] == pytest.approx(50.0)
+    assert surface["read_plasmid_score_only_pct"] == pytest.approx(100.0)
+    assert air["chromosome_pct"] == pytest.approx(100.0) and air["unresolved_pct"] == pytest.approx(0.0)
+    assert air["weak_vote_pct"] == pytest.approx(50.0)
+
+
+def test_environment_table_without_metadata_is_one_row(results):
+    rows = environment_table.table(results, "chicken")
+    assert len(rows) == 1 and rows[0]["environment"] == "chicken" and rows[0]["card_hits"] == 4
