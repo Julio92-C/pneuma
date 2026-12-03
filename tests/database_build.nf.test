@@ -1,0 +1,32 @@
+nextflow_pipeline {
+    name "--build_databases (stub)"
+    script "../main.nf"
+    profile "test"
+    options "-stub"
+
+    test("building a second Medaka model keeps the first one in --db_outdir") {
+        when {
+            def old = new File("$outputDir/db/medaka/r941_min_sup_g507_model_pt.tar.gz")
+            old.parentFile.mkdirs()
+            old.text = "first model\n"
+            params {
+                outdir                 = "$outputDir"
+                db_outdir              = "$outputDir/db"
+                build_databases        = true
+                medaka_model           = 'r1041_e82_400bps_bacterial_methylation'
+                skip_kraken_download   = true
+                skip_taxdump_download  = true
+                skip_hostile_download  = true
+                skip_abricate_download = true
+                skip_pathogen_download = true
+                skip_mobsuite_download = true
+                skip_genomad_download  = true
+            }
+        }
+        then {
+            assert workflow.success
+            assert path("$outputDir/db/medaka/r1041_e82_400bps_bacterial_methylation_model_pt.tar.gz").exists()
+            assert path("$outputDir/db/medaka/r941_min_sup_g507_model_pt.tar.gz").text == "first model\n"
+        }
+    }
+}
