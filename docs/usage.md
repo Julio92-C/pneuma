@@ -6,7 +6,7 @@ The primary route is the pipeline's own database mode. `--build_databases` toget
 `--db_outdir` runs only the `PREPARE_DATABASES` subworkflow: no samplesheet is read and no analysis
 is run. Pin `-r <tag>` for reproducibility:
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --build_databases --db_outdir /scratch/pneuma_db \
       --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
 
@@ -45,7 +45,7 @@ skipped. The download processes request little memory and a long time limit (`pr
 
 ### Using the databases
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --input samplesheet.csv --outdir results --db_dir /scratch/pneuma_db ...
 
 `--db_dir` fills `--kraken2_db`, `--taxdump`, `--host_index`, `--abricate_db`, `--genomad_db` and
@@ -78,7 +78,7 @@ The same download as a stand-alone script, for systems where you would rather no
 it. Fetch it from the release tag you use (the Nextflow assets path is not stable: newer Nextflow
 keeps per-commit clones under `~/.nextflow/assets/.repos/<org>/<repo>/clones/<sha>/`):
 
-    curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.3.0/bin/prepare_databases.sh
+    curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.4.0/bin/prepare_databases.sh
     bash prepare_databases.sh --outdir /scratch/pneuma_db --kraken-release <YYYYMMDD> --taxdump-month <YYYY-MM>
 
 It writes the same layout and `database_manifest.tsv` (so `--db_dir /scratch/pneuma_db` works for
@@ -127,7 +127,7 @@ dates). Nextflow runs the processes on the node with Singularity, so keep the wo
     #$ -wd /scratch/pneuma_db_logs
     module load java   # or whatever provides Java and Nextflow on your system
     export NXF_SINGULARITY_CACHEDIR=/scratch/singularity_cache
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile singularity \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile singularity \
       -work-dir /scratch/pneuma_db_work \
       --build_databases --db_outdir /scratch/pneuma_db \
       --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
@@ -148,7 +148,7 @@ To fetch only the databases you do not have, skip the others. Skipped databases 
 downloaded and are left out of `database_manifest.tsv`; pass your own path for them. For example,
 with an existing Kraken2 database:
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --build_databases --db_outdir /scratch/pneuma_db --skip_kraken_download --taxdump_month <YYYY-MM>
     # then, in analysis runs: --db_dir /scratch/pneuma_db --kraken2_db /path/to/existing/kraken2_db
 
@@ -183,7 +183,7 @@ Without any `patient` values the run logs a note and reconstructs each sample on
 
 ## 3. Run
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --input samplesheet.csv --outdir results \
       --db_dir /scratch/pneuma_db \
       --meridian_metadata metadata.csv --meridian_group sample_type --meridian_random_effect ID \
@@ -370,7 +370,7 @@ reference database (the mobilome, on by default, still needs `--mobsuite_db` and
 [Mobilome](#mobilome)). Turn it on with
 `--pathogens`:
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --input samplesheet.csv --outdir results --db_dir /scratch/pneuma_db \
       --pathogens -resume
 
@@ -384,7 +384,7 @@ up: `checkm2/`, `bakta/db-light/` (or `--bakta_db_type full`), `amrfinderplus/`,
 [Pathogen databases and `--pathogens`](#pathogen-databases-and---pathogens)).
 To add them to an existing database folder, run only those downloads:
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> --build_databases --db_outdir /scratch/pneuma_db \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> --build_databases --db_outdir /scratch/pneuma_db \
       --skip_kraken_download --skip_taxdump_download --skip_hostile_download --skip_abricate_download
 
 The existing `database_manifest.tsv` rows are kept. The panel is `assets/pathogen_panel.csv` (species

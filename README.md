@@ -106,7 +106,7 @@ Run directly from GitHub (no clone needed). Pin a release tag with `-r` so the e
 code is recorded and the run is reproducible:
 
 ```bash
-nextflow pull Julio92-C/pneuma -r v0.3.0
+nextflow pull Julio92-C/pneuma -r v0.4.0
 ```
 
 Build the databases once, with the pipeline itself (`--build_databases`; no samplesheet and no
@@ -114,7 +114,7 @@ analysis, only the download). On an HPC cluster, write to a large scratch filesy
 your home directory (home quotas are usually small):
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity>   --build_databases --db_outdir /scratch/pneuma_db   --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
+nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity>   --build_databases --db_outdir /scratch/pneuma_db   --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
 ```
 
 This downloads the Kraken2 PlusPF index (`--kraken_release`, see the
@@ -134,7 +134,7 @@ you use rather than looking for it in the Nextflow assets directory (newer Nextf
 clones under `~/.nextflow/assets/.repos/<org>/<repo>/clones/<sha>/`, so the path varies):
 
 ```bash
-curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.3.0/bin/prepare_databases.sh
+curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.4.0/bin/prepare_databases.sh
 bash prepare_databases.sh --outdir /scratch/pneuma_db --kraken-release <YYYYMMDD> --taxdump-month <YYYY-MM>
 ```
 
@@ -171,23 +171,23 @@ cd pneuma
 Check the installation with the bundled test profile (small public test data, MERIDIAN skipped):
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.3.0 -profile test,docker --outdir results_test
+nextflow run Julio92-C/pneuma -r v0.4.0 -profile test,docker --outdir results_test
 ```
 
 On an HPC cluster use `singularity` (or `apptainer`) and pass your scheduler settings in a config
 file with `-c` (see [docs/usage.md](docs/usage.md)):
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.3.0 -profile test,singularity -c my_cluster.config --outdir results_test
+nextflow run Julio92-C/pneuma -r v0.4.0 -profile test,singularity -c my_cluster.config --outdir results_test
 ```
 
 Run on your own data, choosing the profile `docker` or `singularity`:
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity>   --input samplesheet.csv --outdir results   --db_dir <db_outdir>   --meridian_metadata metadata.csv --meridian_group <group_column> --meridian_random_effect <patient_column>   -resume
+nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity>   --input samplesheet.csv --outdir results   --db_dir <db_outdir>   --meridian_metadata metadata.csv --meridian_group <group_column> --meridian_random_effect <patient_column>   -resume
 ```
 
-Always pin `-r <tag>` (for example `-r v0.3.0`) for reproducibility; without it Nextflow runs the
+Always pin `-r <tag>` (for example `-r v0.4.0`) for reproducibility; without it Nextflow runs the
 default branch. `--input` and `--outdir` are required for an analysis run; `--kraken2_db`, `--taxdump` and
 `--host_index` are required unless `--db_dir` provides them, and `--meridian_metadata` / `--meridian_group` are required unless you
 pass `--skip_meridian`. Pass pipeline parameters on the command line or with `-params-file`, not
@@ -198,7 +198,7 @@ boolean and numeric flags (such as `--build_databases` or `--skip_meridian`) fai
 ("Value is [string] but should be [boolean]"). Put those parameters in a `-params-file`, or set
 `NXF_SYNTAX_PARSER=v1` for the run; Nextflow 25.10 is not affected.
 
-From a development clone, replace `Julio92-C/pneuma -r v0.3.0` with `.`.
+From a development clone, replace `Julio92-C/pneuma -r v0.4.0` with `.`.
 
 With any other Singularity/Apptainer setup (`-profile singularity`), set the image cache first so
 the containers are pulled once and reused (otherwise Nextflow warns that the cache directory has
@@ -211,12 +211,12 @@ export NXF_SINGULARITY_CACHEDIR=/scratch/singularity_cache   # any writable, per
 ### 🧰 Help & version
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.3.0 --help                 # all parameters, grouped
-nextflow run Julio92-C/pneuma -r v0.3.0 --help kraken2_db      # details of one parameter
-nextflow run Julio92-C/pneuma -r v0.3.0 --help_full --show_hidden   # also hidden parameters
-nextflow run Julio92-C/pneuma -r v0.3.0 --version              # prints "Julio92-C/pneuma v0.3.0"
+nextflow run Julio92-C/pneuma -r v0.4.0 --help                 # all parameters, grouped
+nextflow run Julio92-C/pneuma -r v0.4.0 --help kraken2_db      # details of one parameter
+nextflow run Julio92-C/pneuma -r v0.4.0 --help_full --show_hidden   # also hidden parameters
+nextflow run Julio92-C/pneuma -r v0.4.0 --version              # prints "Julio92-C/pneuma v0.4.0"
 nextflow info Julio92-C/pneuma                                 # local revisions (tags, branches) of the pipeline
-nextflow pull Julio92-C/pneuma -r v0.3.0                       # fetch or update a release (use the new tag to update)
+nextflow pull Julio92-C/pneuma -r v0.4.0                       # fetch or update a release (use the new tag to update)
 ```
 
 (`--help_full` and `--show_hidden` are this pipeline's parameter names; the plugin's own help text
