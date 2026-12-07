@@ -225,6 +225,52 @@ options to your site:
 Check the scheduler headers Nextflow generates on a login node
 (`grep '^#\$' work/*/*/.command.run | sort -u`) if `qsub` rejects a resource request.
 
+#### One whole-node job (Slurm example)
+
+Some clusters favour one large job over many small ones, or limit how many jobs a user can queue.
+In that case, run the whole pipeline inside a single job with the local executor. The v0.4.0
+validation cohorts (34 to 181 samples) ran this way on 36 cores. Two things matter. First, cap
+Nextflow at the job's allocation. Second, bind the job's local scratch (`$TMPDIR`) into the
+containers, because some tools (e.g. AMRFinderPlus) write there and Singularity/Apptainer does not
+mount it by default:
+
+    // node.config
+    executor {
+        name   = 'local'
+        cpus   = 36
+        memory = 140.GB          // a little below the job's --mem, to leave room for Nextflow itself
+    }
+    process {
+        executor       = 'local'
+        resourceLimits = [ cpus: 36, memory: 140.GB, time: 48.h ]
+        withName: 'KRAKEN2_KRAKEN2' { cpus = 8; memory = 32.GB }   // PlusPF-8; the full PlusPF needs ~110 GB
+        withName: 'FLYE'            { cpus = 8; memory = { 32.GB * task.attempt }; maxForks = 2 }
+    }
+    singularity {
+        enabled    = true
+        autoMounts = true
+        runOptions = "-B ${System.getenv('TMPDIR') ?: '/tmp'}"
+    }
+
+    #!/bin/bash -l
+    #SBATCH --job-name=pneuma
+    #SBATCH --nodes=1
+    #SBATCH --ntasks=1
+    #SBATCH --cpus-per-task=36
+    #SBATCH --mem=144G
+    #SBATCH --time=24:00:00
+    #SBATCH --output=pneuma.o%j
+    module load apptainer                    # or whatever provides singularity/apptainer on your system
+    export NXF_SINGULARITY_CACHEDIR=/scratch/singularity_cache
+    export NXF_OPTS='-Xms1g -Xmx4g'
+    nextflow run Julio92-C/pneuma -r <tag> -profile singularity -c node.config \
+      -params-file params.yaml -work-dir /scratch/pneuma_work -resume
+
+If your site gives local scratch only on request, add the matching option (e.g. `#SBATCH --gres=tmpfs:100G`).
+Nextflow needs Java 17 or later. If the system Java is older, point `NXF_JAVA_HOME` at a newer one.
+Compute nodes often have no internet, so run `nextflow pull Julio92-C/pneuma -r <tag>` once on a
+login node. If the job hits its time limit, resubmit it: `-resume` continues where it stopped.
+
 To compare more than one metadata column, give `--meridian_group` a comma-separated list, for
 example `--meridian_group sample_type,Macrolide_prophylaxis`. MERIDIAN then runs once per column, in
 parallel, with study id `<--meridian_study_id>_<column>` and results in `results/meridian/<column>/`.
