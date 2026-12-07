@@ -1,5 +1,143 @@
 # Julio92-C/pneuma: Validation
 
+## v0.4.0 genomic context in four environments — December 2026
+
+v0.4.0 asks, for every CARD, VFDB and PlasmidFinder hit on a read, what kind of DNA molecule
+carries it (`plasmid`, `chromosomal_mge`, `chromosome` or `unresolved`) and which organism the
+surrounding reads come from. The validation checks these calls at cohort scale. Three cohorts
+covering four environments were run end to end, each against expected values from a hand-run
+prototype on the same data.
+
+**Runs:** pipeline `805b74e` (v0.4.0 plus the replicon fix below). Each cohort ran as one
+36-core Slurm job with the local executor, with Singularity and Kraken2 PlusPF-8. Local assembly
+recruitment used `map-ont` (see the benchmark below). The chicken cohort took 41 min and the
+lung cohort 12 h 7 min.
+
+| Cohort | Environment | Chemistry | Samples | Biomass |
+|---|---|---|---|---|
+| Chicken | caecum | R10 | 34 | high |
+| Lung | breath and sputum (clinical) | R10 | 181 of 182 | low |
+| Hospital | surfaces | R9.4.1 | 36 | low to moderate |
+| Hospital | air | R9.4.1 | 25 | very low |
+
+The hospital runs are the public ONT runs of PRJNA1402132. Its two negative controls and three
+of its air samples are not in that deposit, so they were not analysed. The lung cohort is
+patient data, and only aggregate numbers are reported here. One of its 182 samples returned no
+reads at sequencing and could not be analysed.
+
+### Verdict
+
+| Cohort | PASS | KNOWN | FAIL |
+|---|---|---|---|
+| Chicken | 10 | 1 | 0 |
+| Lung | 13 | 1 | 0 |
+| Hospital | 11 | 2 | 0 |
+
+A KNOWN item is a value outside the prototype's range whose cause was traced and accepted
+(listed below). The built-in negative controls held:
+
+- no replicon hit was called `chromosome` (chicken, lung);
+- no CARD protein-variant hit (*rpoB*, *ileS*; chicken, lung) and no housekeeping gene
+  (*patA*/*patB*/*pmrA*/*macB* in lung, *RAHN*/*H-NS*/*CRP* in hospital) was called `plasmid`;
+- read and contig calls disagreed on 2.5% of the chicken hits resolved by both (limit 5%);
+- the geNomad database is recorded once in the run manifest, and the MultiQC "Genomic context"
+  section is present;
+- the R9.4.1 hospital run used the R9.4.1 Medaka model, with no Medaka warnings.
+
+### Accuracy against the prototypes (CARD)
+
+| Check | Expected | v0.4.0 |
+|---|---|---|
+| Chicken: final plasmid | 29% ± 5 | **30.5%** |
+| Chicken: final chromosome | 13% ± 5 | 7.6% (KNOWN) |
+| Chicken: circular plasmid drafts | 34 ± 6 | 28, all polished |
+| Chicken: *rep27* + *tet(L)* plasmid unit in ≥ 10 samples | present | 16 samples |
+| Lung: read-level plasmid, evidence rule | 2.6% ± 2 | **3.3%** |
+| Lung: read-level plasmid, score only | 13.1% ± 2 | 18.0% (KNOWN) |
+| Hospital surfaces: final plasmid | 44% ± 8 | **37.3%** |
+| Hospital surfaces: final chromosome | 27% ± 8 | **23.5%** |
+| Hospital air: final unresolved | 93% ± 8 | 84.3% (KNOWN) |
+| Hospital: *sul1* + *qacEdelta1* plasmid unit in ≥ 2 samples | present | 2 one-sample units (KNOWN) |
+| Hospital: *vanA* | one sample | one sample |
+
+**The known gaps:**
+
+- **Chicken chromosome (7.6%).** Some hits that the prototype placed on the chromosome stay
+  `unresolved`. They sit on contigs near geNomad's chromosome cut-off. The plasmid share, the
+  plasmid unit and all negative controls are within range, and the cause is still open.
+- **Lung score-only plasmid (18.0%).** The prototype ran on an earlier subset of the cohort. On that subset v0.4.0
+  reproduces it: 13.1% score-only and 2.8% with the evidence rule (prototype 13.1% / 2.6%). The
+  33 samples sequenced since are 20.1% / 3.6%, and they hold 69% of the 9,205 CARD hits, so the
+  whole-cohort shift comes from the new samples, not the method. The evidence-rule number, the
+  one PNEUMA reports, is in range.
+- **Hospital air unresolved (84.3%).** Two air samples were deep enough to assemble small
+  plasmids that the prototype could not place: *erm(36)* on a 9.8 kb plasmid with
+  *Micrococcus luteus* reads, and *ermC* on a 4.7 kb plasmid with *Staphylococcus aureus*
+  reads. Neither gene occurs on any surface sample, so this is not carry-over from surface DNA.
+  These two samples account for most of the air plasmid share.
+- **Hospital *sul1* + *qacEdelta1* unit.** Both genes are called plasmid in 3 samples (95% of
+  their hits), but the element forms two one-sample units. One is a 29.8 kb circle; the other
+  is a 59.3 kb Flye dimer of it (2 × length within 0.3%, MinHash identity 0.9955). The unit
+  length-ratio rule keeps them apart, and collapsing multimers is planned for v0.4.1.
+
+### What each environment resolves
+
+The same rules give very different shares of resolved calls, because local assembly needs read
+depth and read length (CARD hits, % of hits):
+
+| Environment | Samples | Median read N50 | CARD hits | On a contig | Plasmid | Chromosomal MGE | Chromosome | Unresolved | Read plasmid: evidence rule | Read plasmid: score only | Weak host vote |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Chicken caecum | 34 | 7,677 | 2,806 | 54.1 | 30.5 | 0.9 | 7.6 | 60.9 | 22.7 | 42.8 | 64.3 |
+| Lung | 181 | 3,636 | 9,205 | 77.1 | 6.2 | 0.3 | 10.0 | 83.5 | 3.3 | 18.0 | 23.1 |
+| Hospital air | 25 | 2,436 | 1,798 | 88.0 | 14.8 | 0.4 | 0.4 | 84.3 | 0.5 | 20.0 | 21.2 |
+| Hospital surfaces | 36 | 4,935 | 2,194 | 88.2 | 37.3 | 1.6 | 23.5 | 37.6 | 9.4 | 31.4 | 59.4 |
+
+How to read the table:
+
+- **Unresolved tracks read length as much as environment.** Air and surfaces come from the
+  same hospital and the same chemistry. Surfaces, with twice the read N50, resolve 62% of hits
+  and air 16%. Compare environments on unresolved share only together with read length.
+- **The evidence rule matters most at low biomass.** In every cohort the score-only plasmid
+  share is 2 to 40 times the evidence-rule share. The gap is largest in air (20.0% vs 0.5%), where
+  single short reads carry a geNomad plasmid score but no replicon. Air's 14.8% final plasmid
+  comes from contigs in two samples (above), not from read calls.
+- **Host votes are often weak where plasmids are common.** Most chicken and surface hits on a
+  contig get a weak host vote (64% and 59%). Plasmid reads from one contig are classified by
+  Kraken2 to different species. "Which organism carries this gene" should be reported with
+  that caveat. Lung, at 23% weak, is much firmer.
+
+### Recruitment benchmark: `map-ont` vs `ava-ont`
+
+Local assembly recruits reads that overlap the hit reads before Flye. On the chicken cohort,
+minimap2's all-vs-all preset (`ava-ont`) was compared with the default `map-ont`. The rule: switch
+only for ≥ 5 more percentage points of CARD hits on a contig at ≤ 1.5× the time.
+
+| | `map-ont` | `ava-ont` |
+|---|---|---|
+| CARD hits on a contig | **1,517 (54.1%)** | 739 (26.3%) |
+| PlasmidFinder hits on a contig | **39.0%** | 22.0% |
+| VFDB hits on a contig | **3.5%** | 0% |
+| Recruited reads (round 2) | 120,880 | 40,684 |
+| Circular drafts | 28 | 22 |
+| Recruitment + assembly + mapping | **1.47 h** | 2.40 h (× 1.64) |
+
+`map-ont` stays the default. `ava-ont` kept 44.8% of `map-ont`'s placements and added 60. Where
+both placed a hit, they agreed on the final call for 88.1% of hits.
+
+### Issues found and fixed
+
+| | Finding | Fix |
+|---|---|---|
+| **C1** | ICE-like contigs (mostly *tet(W)*) carry relaxase / Mob genes, which geNomad counts as plasmid hallmarks. The long local-assembly contigs reach them, and they were called plasmid: the chicken CARD plasmid share was 46.4% against 29% ± 5. | A contig plasmid call needs a replicon (MOB-suite or PlasmidFinder on the contig); otherwise the contig is `unresolved` and the hit keeps its read call. The chicken plasmid share drops to 30.5%, and the *rep27* + *tet(L)* unit is kept. |
+| **C2** | Building a second Medaka model with `--build_databases` deleted the first: `PREPARE_MEDAKA_MODEL` published the whole `medaka/` folder. Found during the validation database build. | Only the model file is published. `tests/database_build.nf.test` covers it. |
+
+### Not covered
+
+MERIDIAN was skipped in these runs: v0.4.0 does not change it, and it was validated with v0.3.0.
+The prototypes checked CARD only, so the VFDB and PlasmidFinder context calls have no expected
+values beyond the replicon control above. The chicken-chromosome gap is open. Host assignment
+beyond the Kraken2 read vote (read flanks, methylation motifs) is planned work.
+
 ## v0.3.0 on a clinical ONT cohort — 2 November 2026
 
 First end-to-end run of `v0.3.0` (`--pathogens`) on real clinical data, reviewed

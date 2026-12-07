@@ -6,7 +6,7 @@ The primary route is the pipeline's own database mode. `--build_databases` toget
 `--db_outdir` runs only the `PREPARE_DATABASES` subworkflow: no samplesheet is read and no analysis
 is run. Pin `-r <tag>` for reproducibility:
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --build_databases --db_outdir /scratch/pneuma_db \
       --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
 
@@ -45,7 +45,7 @@ skipped. The download processes request little memory and a long time limit (`pr
 
 ### Using the databases
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --input samplesheet.csv --outdir results --db_dir /scratch/pneuma_db ...
 
 `--db_dir` fills `--kraken2_db`, `--taxdump`, `--host_index`, `--abricate_db`, `--genomad_db` and
@@ -78,7 +78,7 @@ The same download as a stand-alone script, for systems where you would rather no
 it. Fetch it from the release tag you use (the Nextflow assets path is not stable: newer Nextflow
 keeps per-commit clones under `~/.nextflow/assets/.repos/<org>/<repo>/clones/<sha>/`):
 
-    curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.3.0/bin/prepare_databases.sh
+    curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.4.0/bin/prepare_databases.sh
     bash prepare_databases.sh --outdir /scratch/pneuma_db --kraken-release <YYYYMMDD> --taxdump-month <YYYY-MM>
 
 It writes the same layout and `database_manifest.tsv` (so `--db_dir /scratch/pneuma_db` works for
@@ -127,7 +127,7 @@ dates). Nextflow runs the processes on the node with Singularity, so keep the wo
     #$ -wd /scratch/pneuma_db_logs
     module load java   # or whatever provides Java and Nextflow on your system
     export NXF_SINGULARITY_CACHEDIR=/scratch/singularity_cache
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile singularity \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile singularity \
       -work-dir /scratch/pneuma_db_work \
       --build_databases --db_outdir /scratch/pneuma_db \
       --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
@@ -148,7 +148,7 @@ To fetch only the databases you do not have, skip the others. Skipped databases 
 downloaded and are left out of `database_manifest.tsv`; pass your own path for them. For example,
 with an existing Kraken2 database:
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --build_databases --db_outdir /scratch/pneuma_db --skip_kraken_download --taxdump_month <YYYY-MM>
     # then, in analysis runs: --db_dir /scratch/pneuma_db --kraken2_db /path/to/existing/kraken2_db
 
@@ -183,7 +183,7 @@ Without any `patient` values the run logs a note and reconstructs each sample on
 
 ## 3. Run
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --input samplesheet.csv --outdir results \
       --db_dir /scratch/pneuma_db \
       --meridian_metadata metadata.csv --meridian_group sample_type --meridian_random_effect ID \
@@ -224,6 +224,52 @@ options to your site:
 
 Check the scheduler headers Nextflow generates on a login node
 (`grep '^#\$' work/*/*/.command.run | sort -u`) if `qsub` rejects a resource request.
+
+#### One whole-node job (Slurm example)
+
+Some clusters favour one large job over many small ones, or limit how many jobs a user can queue.
+In that case, run the whole pipeline inside a single job with the local executor. The v0.4.0
+validation cohorts (34 to 181 samples) ran this way on 36 cores. Two things matter. First, cap
+Nextflow at the job's allocation. Second, bind the job's local scratch (`$TMPDIR`) into the
+containers, because some tools (e.g. AMRFinderPlus) write there and Singularity/Apptainer does not
+mount it by default:
+
+    // node.config
+    executor {
+        name   = 'local'
+        cpus   = 36
+        memory = 140.GB          // a little below the job's --mem, to leave room for Nextflow itself
+    }
+    process {
+        executor       = 'local'
+        resourceLimits = [ cpus: 36, memory: 140.GB, time: 48.h ]
+        withName: 'KRAKEN2_KRAKEN2' { cpus = 8; memory = 32.GB }   // PlusPF-8; the full PlusPF needs ~110 GB
+        withName: 'FLYE'            { cpus = 8; memory = { 32.GB * task.attempt }; maxForks = 2 }
+    }
+    singularity {
+        enabled    = true
+        autoMounts = true
+        runOptions = "-B ${System.getenv('TMPDIR') ?: '/tmp'}"
+    }
+
+    #!/bin/bash -l
+    #SBATCH --job-name=pneuma
+    #SBATCH --nodes=1
+    #SBATCH --ntasks=1
+    #SBATCH --cpus-per-task=36
+    #SBATCH --mem=144G
+    #SBATCH --time=24:00:00
+    #SBATCH --output=pneuma.o%j
+    module load apptainer                    # or whatever provides singularity/apptainer on your system
+    export NXF_SINGULARITY_CACHEDIR=/scratch/singularity_cache
+    export NXF_OPTS='-Xms1g -Xmx4g'
+    nextflow run Julio92-C/pneuma -r <tag> -profile singularity -c node.config \
+      -params-file params.yaml -work-dir /scratch/pneuma_work -resume
+
+If your site gives local scratch only on request, add the matching option (e.g. `#SBATCH --gres=tmpfs:100G`).
+Nextflow needs Java 17 or later. If the system Java is older, point `NXF_JAVA_HOME` at a newer one.
+Compute nodes often have no internet, so run `nextflow pull Julio92-C/pneuma -r <tag>` once on a
+login node. If the job hits its time limit, resubmit it: `-resume` continues where it stopped.
 
 To compare more than one metadata column, give `--meridian_group` a comma-separated list, for
 example `--meridian_group sample_type,Macrolide_prophylaxis`. MERIDIAN then runs once per column, in
@@ -324,7 +370,7 @@ reference database (the mobilome, on by default, still needs `--mobsuite_db` and
 [Mobilome](#mobilome)). Turn it on with
 `--pathogens`:
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> \
       --input samplesheet.csv --outdir results --db_dir /scratch/pneuma_db \
       --pathogens -resume
 
@@ -338,7 +384,7 @@ up: `checkm2/`, `bakta/db-light/` (or `--bakta_db_type full`), `amrfinderplus/`,
 [Pathogen databases and `--pathogens`](#pathogen-databases-and---pathogens)).
 To add them to an existing database folder, run only those downloads:
 
-    nextflow run Julio92-C/pneuma -r v0.3.0 -profile <docker|singularity> --build_databases --db_outdir /scratch/pneuma_db \
+    nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity> --build_databases --db_outdir /scratch/pneuma_db \
       --skip_kraken_download --skip_taxdump_download --skip_hostile_download --skip_abricate_download
 
 The existing `database_manifest.tsv` rows are kept. The panel is `assets/pathogen_panel.csv` (species
