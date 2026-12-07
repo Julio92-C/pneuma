@@ -30,6 +30,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The warning for samples whose Flye or Medaka step produced nothing names the usual cause (too few recruited reads for Flye) instead of presenting it as a configuration problem.
 - With `--pathogens`, a database the pathogen module and the mobilome both need is reported once, as a pathogen database.
 
+### `Fixed`
+
+- `--build_databases` with a second `--medaka_model` (e.g. an R9.4.1 model next to the R10.4.1 one) deleted the first: `PREPARE_MEDAKA_MODEL` published its whole `medaka/` folder, which replaced `--db_outdir/medaka`. It now publishes only the model file, so models built before are kept (`tests/database_build.nf.test`).
+
 ## v0.3.0 - 2026-11-08
 
 Phase 2: priority-pathogen reconstruction and the pathogen report. Opt-in: `--pathogens` (default `false`) turns it on, so a run without it needs no pathogen database and behaves as in v0.2.x.

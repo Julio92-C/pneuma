@@ -9,8 +9,9 @@ process PREPARE_MEDAKA_MODEL {
     val model    // medaka model name, e.g. r1041_e82_400bps_bacterial_methylation
 
     output:
-    path "medaka"                  , emit: dir
-    path "11_medaka_model.row.tsv" , emit: row
+    // only the model file: publishing the whole medaka/ folder replaced --db_outdir/medaka, deleting models built before
+    path "medaka/${model}_model_pt.tar.gz", emit: model
+    path "11_medaka_model.row.tsv"        , emit: row
     tuple val("${task.process}"), val('wget'), eval("wget --help 2>&1 | sed -n 's/^BusyBox v\\([0-9.]*\\).*/busybox-\\1/p; s/^GNU Wget \\([0-9.]*\\).*/\\1/p' | head -1"), topic: versions, emit: versions_wget
 
     when:
