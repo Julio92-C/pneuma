@@ -1,0 +1,12 @@
+metric	op	value	tol	on_fail	note
+card.final.plasmid_pct	approx	29	5	FAIL	prototype 29%; 46.4% on 7412f3f (ICE-like contigs), 30.5% on 805b74e
+card.final.chromosome_pct	approx	13	5	KNOWN	prototype 13%; 7.6% on 805b74e: open gap, 186 prototype chromosome hits end unresolved
+circular_drafts	approx	34	6	FAIL	prototype 34 circular plasmid drafts
+unit_samples[replicons~rep27;ARGs~tet(L)]	min	10		FAIL	a plasmid unit with rep27 + tet(L) in >= 10 samples (PU001: 16)
+replicon_called_chromosome	eq	0		FAIL	negative control: a replicon hit is never chromosome
+intrinsic_variant_called_plasmid	eq	0		FAIL	negative control: CARD protein-variant models never plasmid
+never_plasmid[rpoB]	eq	0		FAIL	housekeeping gene, never plasmid
+never_plasmid[ileS]	eq	0		FAIL	housekeeping gene, never plasmid
+read_contig_conflict_pct	max	5		FAIL	read vs contig calls disagree on <= 5% of hits resolved on both
+manifest.genomad_db_rows	eq	1		FAIL	exactly one geNomad row in the run manifest
+multiqc.context_section	eq	1		FAIL	MultiQC has the Genomic context section
