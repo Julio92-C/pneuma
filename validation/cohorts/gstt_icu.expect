@@ -1,0 +1,6 @@
+metric	op	value	tol	on_fail	note
+intrinsic_variant_called_plasmid	eq	0		FAIL	negative control: CARD protein-variant models never plasmid
+replicon_called_chromosome	eq	0		FAIL	negative control: a replicon hit is never chromosome
+manifest.genomad_db_rows	eq	1		FAIL	exactly one geNomad row in the run manifest
+multiqc.context_section	eq	1		FAIL	MultiQC has the Genomic context section
+log_lines[(?i)medaka.*warn|warn.*medaka]	eq	0		FAIL	no Medaka warnings (else the R9.4.1 model is wrong)
