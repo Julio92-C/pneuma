@@ -30,3 +30,14 @@ CHICKEN_RUN_DIR=/path/to/chicken_run
 CHICKEN_SAMPLESHEET=$CHICKEN_RUN_DIR/pneuma_samplesheet.csv
 CHICKEN_SAMPLESHEET_MD5=
 CHICKEN_METADATA=$CHICKEN_RUN_DIR/chicken_metadata.csv
+
+# v0.4.1 public cohorts. Each run folder holds ena_runs.tsv (ENA filereport) and raw/<name>.fastq.gz;
+# run_validation.sh <cohort> check builds the samplesheet from them.
+GSTT_RUN_DIR=/path/to/gstt_icu_run                # PRJEB59568 + PRJEB41184 (ENA filereport of both)
+GSTT_METADATA=$GSTT_RUN_DIR/gstt_metadata.csv     # sample, sample_type
+CF_RUN_DIR=/path/to/cf_sputum_run                 # PRJNA1091195
+CF_METADATA=$CF_RUN_DIR/cf_metadata.csv           # sample, day
+WASTEWATER_RUN_DIR=/path/to/wastewater_run        # PRJNA1266479
+WASTEWATER_METADATA=$WASTEWATER_RUN_DIR/hospital_wastewater_eg_metadata.csv   # sample, water_type
+WETLANDS_RUN_DIR=/path/to/wetlands_run            # PRJEB96272 (unpack the *.fastq.tar.gz into raw/ first)
+WETLANDS_METADATA=$WETLANDS_RUN_DIR/wetlands_flyway_metadata.csv              # sample, land_use, country, site
