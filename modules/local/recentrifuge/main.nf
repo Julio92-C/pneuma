@@ -4,7 +4,7 @@ process RECENTRIFUGE {
 
     input:
     val  controls     // List<String> sample ids of negative controls
-    path assignments, stageAs: 'kraken/*'
+    path assignments, stageAs: 'raw/*'
     path taxdump
 
     output:
@@ -17,6 +17,14 @@ process RECENTRIFUGE {
     script:
     def args = task.ext.args ?: ''
     """
+    # Recentrifuge 2.1.2 reads line 1 of a Kraken file as a format check and drops it, so each sample
+    # lost one read and a 1-line file stopped the run. Repeat line 1; keep the kraken/ path, which
+    # Recentrifuge puts in the sample names.
+    mkdir kraken
+    for f in raw/*; do
+        { head -n 1 "\$f"; cat "\$f"; } > "kraken/\$(basename "\$f")"
+    done
+
     ctrl_args=""
     other_args=""
     for f in kraken/*; do

@@ -66,6 +66,10 @@ Classification uses the Kraken2 PlusPF index (`--kraken2_db`, `--kraken2_confide
   - `pneuma.rcf.html`: interactive Recentrifuge report (plain mode).
   - `pneuma_controls.rcf.*`: control-mode report, written only when the samplesheet marks negative controls (`is_control = true`).
 
+A sample whose Kraken2 per-read file has no classified read (no reads left after host removal, or
+only unclassified reads) is left out of Recentrifuge, and out of the MERIDIAN copy of its table, with
+a warning in the run log. When that sample is a negative control, its taxa are not subtracted.
+
 </details>
 
 ### Functional
