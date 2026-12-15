@@ -75,7 +75,7 @@ Each subworkflow also has a module card (inputs, steps with defaults and blind s
 - **Abundance estimation**: `Bracken`, `KrakenTools` report combination and `Krona`.
 - **Contamination assessment**: `Recentrifuge` in plain mode and, when the samplesheet marks negative controls, in control mode (negative-control subtraction).
 - **Functional profiling**: `ABRicate` on Kraken-tagged reads with `card` (AMR), `vfdb` (virulence) and `plasmidfinder` (MGE) at 80 % identity / 80 % coverage.
-- **Downstream analysis**: MERIDIAN config generation plus a run in the container `ghcr.io/julio92-c/meridian:v1.3.1` (diversity, differential abundance, resistome/virulome/mobilome, report).
+- **Downstream analysis**: MERIDIAN config generation plus a run in the container `ghcr.io/julio92-c/meridian:v1.4.1` (diversity, differential abundance, resistome/virulome/mobilome, report).
 - Profiles: `docker`, `singularity` and `test` (add your cluster's scheduler settings with `-c`). In-pipeline database mode (`--build_databases`, then `--db_dir`) with a checksummed `database_manifest.tsv`; `bin/prepare_databases.sh` remains as a fallback.
 
 **Phase 2 (implemented, v0.3.0; opt-in with `--pathogens`)**
@@ -298,7 +298,7 @@ subworkflow rearranges the combined Kraken2/Bracken reports, the Recentrifuge ta
 ABRicate summary into MERIDIAN's input layout, renders a `config.yaml` from
 [`assets/meridian_config.template.yaml`](assets/meridian_config.template.yaml) (checking the
 metadata against the samples), and runs MERIDIAN in the container
-`ghcr.io/julio92-c/meridian:v1.3.1` (the tag is the single parameter `--meridian_container`, so a MERIDIAN bump is a one-line change).
+`ghcr.io/julio92-c/meridian:v1.4.1` (the tag is the single parameter `--meridian_container`, so a MERIDIAN bump is a one-line change).
 
 | Parameter | Purpose |
 | --- | --- |
@@ -309,7 +309,7 @@ metadata against the samples), and runs MERIDIAN in the container
 | `--meridian_control_match_cols` | match negative controls to samples, e.g. `seq_run,batch`: each sample uses its own run's controls, else its batch's (default: every control for every sample) |
 | `--meridian_min_sample_reads` | beta diversity leaves out samples with fewer reads (default `0`) |
 | `--meridian_study_id` | study label (default `pneuma`) |
-| `--meridian_container` | MERIDIAN image (default `ghcr.io/julio92-c/meridian:v1.3.1`); the only place the tag lives |
+| `--meridian_container` | MERIDIAN image (default `ghcr.io/julio92-c/meridian:v1.4.1`); the only place the tag lives |
 | `--skip_meridian` | stop after the PNEUMA stages |
 
 ---
