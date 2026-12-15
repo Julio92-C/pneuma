@@ -2,14 +2,7 @@ include { RECENTRIFUGE } from '../../../modules/local/recentrifuge/main'
 
 // True if a Kraken2 per-read file has a classified read (a line starting with "C<tab>"); stops at the first one
 def hasClassifiedRead(assignments) {
-    def found = false
-    file(assignments).withReader { reader ->
-        String line
-        while (!found && (line = reader.readLine()) != null) {
-            found = line.startsWith('C	')
-        }
-    }
-    return found
+    return file(assignments).withReader { reader -> reader.lines().anyMatch { line -> line.startsWith('C	') } }
 }
 
 workflow CONTAMINATION {
