@@ -81,7 +81,8 @@ do_check() {
 
     if [ -n "${BUILD_SAMPLESHEET:-}" ] && [ -d "$RUN_DIR" ]; then
         echo "-- building the samplesheet"
-        $BUILD_SAMPLESHEET || problems+=("samplesheet builder failed (output above)")
+        # eval, not plain expansion: a cohort's builder line carries quoted regexes (build_ena_samplesheet.py)
+        eval "$BUILD_SAMPLESHEET" || problems+=("samplesheet builder failed (output above)")
     fi
     if [ -d "$RUN_DIR" ]; then
         write_params
