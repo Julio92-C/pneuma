@@ -1,0 +1,56 @@
+nextflow_workflow {
+    name "Test CONTAMINATION"
+    script "../main.nf"
+    workflow "CONTAMINATION"
+
+    // Issue #12: a sample without a classified read (empty file, or only unclassified reads) used to
+    // stop the run in Recentrifuge; it is now left out, with a warning, and the run goes on
+    test("samples without a classified read are left out of Recentrifuge, with a warning") {
+        when {
+            params { outdir = "$outputDir" }
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ [id:'CTRL-0001', is_control:true ], file("${projectDir}/tests/data/kraken_reads/CTRL-0001.kraken2.classifiedreads.txt", checkIfExists: true) ],
+                    [ [id:'UNCL-0001', is_control:true ], file("${projectDir}/tests/data/kraken_reads/UNCL-0001.kraken2.classifiedreads.txt", checkIfExists: true) ],
+                    [ [id:'EMPTY-0001', is_control:false], file("${projectDir}/tests/data/kraken_reads/EMPTY-0001.kraken2.classifiedreads.txt", checkIfExists: true) ],
+                    [ [id:'ONE-0001', is_control:false  ], file("${projectDir}/tests/data/kraken_reads/ONE-0001.kraken2.classifiedreads.txt", checkIfExists: true) ],
+                    [ [id:'FIVE-0001', is_control:false ], file("${projectDir}/tests/data/kraken_reads/FIVE-0001.kraken2.classifiedreads.txt", checkIfExists: true) ]
+                )
+                input[1] = "${projectDir}/tests/data/taxdump"
+                """
+            }
+        }
+        then {
+            assert workflow.success
+            assert workflow.out.samples[0] == ['CTRL-0001', 'FIVE-0001', 'ONE-0001']
+            def header = path(workflow.out.rcf_csv[0]).readLines()[0]
+            assert header.contains('kraken/ONE-0001.kraken2.classifiedreads')
+            assert !header.contains('EMPTY-0001') && !header.contains('UNCL-0001')
+            assert workflow.out.rcf_stat[0]   // control mode ran with the one control left
+            // log.warn goes to nextflow.log (not stdout/stderr); it sits in the sibling meta/ dir
+            def logText = new File("$outputDir/../meta/nextflow.log").text
+            assert logText.contains("sample 'EMPTY-0001' has no classified reads; excluded from Recentrifuge")
+            assert logText.contains("sample 'UNCL-0001' has no classified reads; excluded from Recentrifuge (a negative control")
+        }
+    }
+
+    test("fails with a clear message when no sample has a classified read") {
+        when {
+            params { outdir = "$outputDir" }
+            workflow {
+                """
+                input[0] = channel.of(
+                    [ [id:'EMPTY-0001', is_control:false], file("${projectDir}/tests/data/kraken_reads/EMPTY-0001.kraken2.classifiedreads.txt", checkIfExists: true) ]
+                )
+                input[1] = "${projectDir}/tests/data/taxdump"
+                """
+            }
+        }
+        then {
+            assert workflow.failed
+            def logText = new File("$outputDir/../meta/nextflow.log").text
+            assert (workflow.stdout + workflow.stderr).join('\n').concat(logText).contains('no sample has a classified read')
+        }
+    }
+}

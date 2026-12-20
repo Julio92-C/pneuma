@@ -45,4 +45,34 @@ nextflow_process {
             assert statHeader.size() > 1
         }
     }
+
+    // Issue #12: Recentrifuge 2.1.2 dropped line 1 of each file (a 1-line file stopped the run)
+    test("every read is counted, also in a 1-line file") {
+        when {
+            process {
+                """
+                input[0] = ['CTRL-0001']
+                input[1] = [
+                    file("${projectDir}/tests/data/kraken_reads/CTRL-0001.kraken2.classifiedreads.txt", checkIfExists: true),
+                    file("${projectDir}/tests/data/kraken_reads/ONE-0001.kraken2.classifiedreads.txt", checkIfExists: true),
+                    file("${projectDir}/tests/data/kraken_reads/FIVE-0001.kraken2.classifiedreads.txt", checkIfExists: true)
+                ]
+                input[2] = file("${projectDir}/tests/data/taxdump", checkIfExists: true)
+                """
+            }
+        }
+        then {
+            assert process.success
+            def rows = path(process.out.csv[0]).readLines().collect { it.split(',', -1).toList() }
+            // reads of a sample = sum of its 'una' (unaccumulated) column over the taxid rows
+            def reads = { String s ->
+                def j = rows[0].findIndexOf { it == "kraken/${s}.kraken2.classifiedreads".toString() }
+                assert j > 0 && rows[1][j] == 'cnt'
+                rows.drop(3).sum { it.size() > j + 1 && it[j + 1] ? it[j + 1].toBigDecimal() : 0 }
+            }
+            assert reads('ONE-0001') == 1
+            assert reads('FIVE-0001') == 5
+            assert reads('CTRL-0001') == 2
+        }
+    }
 }

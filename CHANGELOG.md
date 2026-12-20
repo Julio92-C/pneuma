@@ -3,6 +3,17 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v0.4.1 - unreleased
+
+### `Changed`
+
+- The MERIDIAN image is `ghcr.io/julio92-c/meridian:v1.4.1` (was `v1.3.1`, whose image no longer exists: the MERIDIAN repository was re-created on 2026-12-10). This is not only a tag bump: since MERIDIAN v1.4.0 the community stages use clade counts at every rank by default, so diversity, taxonomy and differential-abundance results differ from a v0.4.0 run on the same data ([meridian#2](https://github.com/Julio92-C/meridian/issues/2)) ([#19](https://github.com/Julio92-C/pneuma/issues/19)).
+
+### `Fixed`
+
+- Recentrifuge no longer stops the run on a sample whose Kraken2 per-read file has no classified read (empty, or only unclassified reads): the sample is left out of Recentrifuge and of `meridian/inputs/pneuma.rcf.meridian.csv`, with a warning naming it (and saying so when it is a negative control). The run fails with a clear message only when no sample has a classified read ([#12](https://github.com/Julio92-C/pneuma/issues/12)).
+- Recentrifuge 2.1.2 reads the first line of a Kraken file as a format check and does not count it, so every sample lost one read in `contamination/` and a 1-line file stopped the run; that line is now given twice, so every read is counted ([#12](https://github.com/Julio92-C/pneuma/issues/12)).
+
 ## v0.4.0 - 2026-12-07
 
 Genomic context of every ARG, VF and replicon hit, local assembly, mobilome, MERIDIAN hand-off table; on by default.
