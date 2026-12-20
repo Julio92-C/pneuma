@@ -360,7 +360,7 @@ and `contig_vote_reads`; `weak_vote` is `yes` when the share is below 0.5, fewer
 for plasmid genes (Kraken2 names the host of a plasmid gene weakly). `context/summary/` gives the shares of each
 context per sample, per drug class (CARD) and per gene, with the CARD protein-variant hits counted apart
 (`n_intrinsic`), and, when `--meridian_metadata` and `--meridian_group` are set (also with `--skip_meridian`), per
-group of each `--meridian_group` column. MERIDIAN v1.3.1 does not read `hit_context.tsv` yet; it is the hand-off for
+group of each `--meridian_group` column. MERIDIAN v1.4.1 reads `hit_context.tsv`; it is the hand-off for
 MERIDIAN v1.4.0.
 
 ### Pathogen reconstruction

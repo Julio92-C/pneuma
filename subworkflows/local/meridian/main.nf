@@ -5,7 +5,7 @@ include { MERIDIAN_RUN    } from '../../../modules/local/meridian_run/main'
 workflow MERIDIAN {
     take:
     ch_controls        // value channel: List<String>
-    ch_samples         // value channel: List<String>, all sample ids (controls included)
+    ch_samples         // value channel: List<String>, sample ids in the Recentrifuge CSV (controls included)
     abricate_summary
     kraken_combined
     bracken_arranged
