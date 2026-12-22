@@ -22,6 +22,8 @@ jobs:
       NXF_ANSI_LOG: false
       NFT_VER: "0.9.5"
       NXF_VER: "26.04.7"
+      # per-task time cap in conf/test.config: a hung task fails with its name instead of a silent job timeout (#18)
+      PNEUMA_TEST_MAX_TIME: "15.m"
     steps:
       - uses: actions/checkout@v4
 
@@ -39,4 +41,22 @@ jobs:
           version: ${{ env.NFT_VER }}
 
       - name: Run nf-test
+        # below the job's 90 min so the log upload still runs after a hang (#18)
+        timeout-minutes: 80
         run: nf-test test --profile docker,test --ci --verbose
+
+      - name: Upload Nextflow logs of the failed run
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nf-test-logs
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            .nf-test/tests/*/meta/
+            .nf-test/tests/*/work/*/*/.command.sh
+            .nf-test/tests/*/work/*/*/.command.log
+            .nf-test/tests/*/work/*/*/.command.err
+            .nf-test/tests/*/work/*/*/.command.trace
+            .nf-test/tests/*/work/*/*/.exitcode

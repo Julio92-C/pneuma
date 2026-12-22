@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Fixed`
 
+- CI: a stuck task in the nf-test job now fails after 15 min with the name of the process, instead of hanging silently until GitHub's 90-min job limit; the Nextflow logs of a failed or cancelled run are uploaded as the `nf-test-logs` artifact ([#18](https://github.com/Julio92-C/pneuma/issues/18)).
 - Recentrifuge no longer stops the run on a sample whose Kraken2 per-read file has no classified read (empty, or only unclassified reads): the sample is left out of Recentrifuge and of `meridian/inputs/pneuma.rcf.meridian.csv`, with a warning naming it (and saying so when it is a negative control). The run fails with a clear message only when no sample has a classified read ([#12](https://github.com/Julio92-C/pneuma/issues/12)).
 - Recentrifuge 2.1.2 reads the first line of a Kraken file as a format check and does not count it, so every sample lost one read in `contamination/` and a 1-line file stopped the run; that line is now given twice, so every read is counted ([#12](https://github.com/Julio92-C/pneuma/issues/12)).
 
