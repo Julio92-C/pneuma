@@ -78,7 +78,7 @@ The same download as a stand-alone script, for systems where you would rather no
 it. Fetch it from the release tag you use (the Nextflow assets path is not stable: newer Nextflow
 keeps per-commit clones under `~/.nextflow/assets/.repos/<org>/<repo>/clones/<sha>/`):
 
-    curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.4.0/bin/prepare_databases.sh
+    curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.4.1/bin/prepare_databases.sh
     bash prepare_databases.sh --outdir /scratch/pneuma_db --kraken-release <YYYYMMDD> --taxdump-month <YYYY-MM>
 
 It writes the same layout and `database_manifest.tsv` (so `--db_dir /scratch/pneuma_db` works for
