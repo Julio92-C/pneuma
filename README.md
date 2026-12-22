@@ -17,7 +17,7 @@
   <img alt="nf-core template" src="https://img.shields.io/badge/nf--core%20template-4.1.0-24B064?logo=nfcore&logoColor=white">
   <img alt="Docker" src="https://img.shields.io/badge/run%20with-docker-0db7ed?logo=docker&logoColor=white">
   <img alt="Singularity" src="https://img.shields.io/badge/run%20with-singularity-1d355c">
-  <img alt="Release" src="https://img.shields.io/badge/release-v0.4.0-brightgreen">
+  <img alt="Release" src="https://img.shields.io/badge/release-v0.4.1-brightgreen">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
@@ -109,7 +109,7 @@ Run directly from GitHub (no clone needed). Pin a release tag with `-r` so the e
 code is recorded and the run is reproducible:
 
 ```bash
-nextflow pull Julio92-C/pneuma -r v0.4.0
+nextflow pull Julio92-C/pneuma -r v0.4.1
 ```
 
 Build the databases once, with the pipeline itself (`--build_databases`; no samplesheet and no
@@ -117,7 +117,7 @@ analysis, only the download). On an HPC cluster, write to a large scratch filesy
 your home directory (home quotas are usually small):
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity>   --build_databases --db_outdir /scratch/pneuma_db   --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
+nextflow run Julio92-C/pneuma -r v0.4.1 -profile <docker|singularity>   --build_databases --db_outdir /scratch/pneuma_db   --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
 ```
 
 This downloads the Kraken2 PlusPF index (`--kraken_release`, see the
@@ -137,7 +137,7 @@ you use rather than looking for it in the Nextflow assets directory (newer Nextf
 clones under `~/.nextflow/assets/.repos/<org>/<repo>/clones/<sha>/`, so the path varies):
 
 ```bash
-curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.4.0/bin/prepare_databases.sh
+curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.4.1/bin/prepare_databases.sh
 bash prepare_databases.sh --outdir /scratch/pneuma_db --kraken-release <YYYYMMDD> --taxdump-month <YYYY-MM>
 ```
 
@@ -174,23 +174,23 @@ cd pneuma
 Check the installation with the bundled test profile (small public test data, MERIDIAN skipped):
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.4.0 -profile test,docker --outdir results_test
+nextflow run Julio92-C/pneuma -r v0.4.1 -profile test,docker --outdir results_test
 ```
 
 On an HPC cluster use `singularity` (or `apptainer`) and pass your scheduler settings in a config
 file with `-c` (see [docs/usage.md](docs/usage.md)):
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.4.0 -profile test,singularity -c my_cluster.config --outdir results_test
+nextflow run Julio92-C/pneuma -r v0.4.1 -profile test,singularity -c my_cluster.config --outdir results_test
 ```
 
 Run on your own data, choosing the profile `docker` or `singularity`:
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.4.0 -profile <docker|singularity>   --input samplesheet.csv --outdir results   --db_dir <db_outdir>   --meridian_metadata metadata.csv --meridian_group <group_column> --meridian_random_effect <patient_column>   -resume
+nextflow run Julio92-C/pneuma -r v0.4.1 -profile <docker|singularity>   --input samplesheet.csv --outdir results   --db_dir <db_outdir>   --meridian_metadata metadata.csv --meridian_group <group_column> --meridian_random_effect <patient_column>   -resume
 ```
 
-Always pin `-r <tag>` (for example `-r v0.4.0`) for reproducibility; without it Nextflow runs the
+Always pin `-r <tag>` (for example `-r v0.4.1`) for reproducibility; without it Nextflow runs the
 default branch. `--input` and `--outdir` are required for an analysis run; `--kraken2_db`, `--taxdump` and
 `--host_index` are required unless `--db_dir` provides them, and `--meridian_metadata` / `--meridian_group` are required unless you
 pass `--skip_meridian`. Pass pipeline parameters on the command line or with `-params-file`, not
@@ -201,7 +201,7 @@ boolean and numeric flags (such as `--build_databases` or `--skip_meridian`) fai
 ("Value is [string] but should be [boolean]"). Put those parameters in a `-params-file`, or set
 `NXF_SYNTAX_PARSER=v1` for the run; Nextflow 25.10 is not affected.
 
-From a development clone, replace `Julio92-C/pneuma -r v0.4.0` with `.`.
+From a development clone, replace `Julio92-C/pneuma -r v0.4.1` with `.`.
 
 With any other Singularity/Apptainer setup (`-profile singularity`), set the image cache first so
 the containers are pulled once and reused (otherwise Nextflow warns that the cache directory has
@@ -214,12 +214,12 @@ export NXF_SINGULARITY_CACHEDIR=/scratch/singularity_cache   # any writable, per
 ### 🧰 Help & version
 
 ```bash
-nextflow run Julio92-C/pneuma -r v0.4.0 --help                 # all parameters, grouped
-nextflow run Julio92-C/pneuma -r v0.4.0 --help kraken2_db      # details of one parameter
-nextflow run Julio92-C/pneuma -r v0.4.0 --help_full --show_hidden   # also hidden parameters
-nextflow run Julio92-C/pneuma -r v0.4.0 --version              # prints "Julio92-C/pneuma v0.4.0"
+nextflow run Julio92-C/pneuma -r v0.4.1 --help                 # all parameters, grouped
+nextflow run Julio92-C/pneuma -r v0.4.1 --help kraken2_db      # details of one parameter
+nextflow run Julio92-C/pneuma -r v0.4.1 --help_full --show_hidden   # also hidden parameters
+nextflow run Julio92-C/pneuma -r v0.4.1 --version              # prints "Julio92-C/pneuma v0.4.1"
 nextflow info Julio92-C/pneuma                                 # local revisions (tags, branches) of the pipeline
-nextflow pull Julio92-C/pneuma -r v0.4.0                       # fetch or update a release (use the new tag to update)
+nextflow pull Julio92-C/pneuma -r v0.4.1                       # fetch or update a release (use the new tag to update)
 ```
 
 (`--help_full` and `--show_hidden` are this pipeline's parameter names; the plugin's own help text
@@ -337,7 +337,8 @@ All parameters and the outputs: [docs/usage.md](docs/usage.md#genomic-context), 
 - [x] **Phase 2, pathogen reconstruction**: read extraction, coverage gate, Flye/Medaka, CheckM2/QUAST, skani, MLST/AMRFinderPlus/ABRicate/Bakta, patient-level pooling, the WHO-priority respiratory panel and the pathogen report (v0.3.0, opt-in).
 - [x] **v0.4.0, genomic context**: plasmid / chromosomal MGE / chromosome calls for every ARG, VF and replicon hit, local assembly, mobilome (plasmid drafts, IS flanks, plasmid units), MERIDIAN hand-off table and MultiQC sections.
 - [x] **Validation on full cohorts**: four environments, 0 failed checks ([docs/validation.md](docs/validation.md)); nf-test regression tests in CI.
-- [ ] **v0.4.1**: low-depth robustness (Recentrifuge with near-empty samples, [#12](https://github.com/Julio92-C/pneuma/issues/12)), plasmid units that merge Flye multimers, read-based MLST and species checks for confusable pathogens.
+- [x] **v0.4.1**: low-depth robustness (Recentrifuge on samples with no classified read, [#12](https://github.com/Julio92-C/pneuma/issues/12)), MERIDIAN v1.4.1, four public validation cohorts and a diagnosable CI timeout ([#18](https://github.com/Julio92-C/pneuma/issues/18)).
+- [ ] **v0.4.2**: plasmid units that merge Flye multimers, read-based MLST and species checks for confusable pathogens.
 - [ ] **Spike-in benchmarks** of detection limits and context calls.
 
 ---

@@ -3,7 +3,11 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v0.4.1 - unreleased
+## v0.4.1 - 2026-12-22
+
+### `Added`
+
+- `validation/`: four public ONT cohorts beside chicken and hospital (`gstt_icu`, `cf_sputum`, `wastewater`, `wetlands`) and `lib/build_ena_samplesheet.py`, which builds a samplesheet from a deposit's ENA filereport with the name, control and subject rules as regex options. These are portability runs: each `.expect` holds the built-in invariants only, and no cohort has been run yet ([#21](https://github.com/Julio92-C/pneuma/pull/21)).
 
 ### `Changed`
 
