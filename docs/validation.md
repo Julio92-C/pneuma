@@ -78,7 +78,7 @@ A KNOWN item is a value outside the prototype's range whose cause was traced and
 - **Hospital *sul1* + *qacEdelta1* unit.** Both genes are called plasmid in 3 samples (95% of
   their hits), but the element forms two one-sample units. One is a 29.8 kb circle; the other
   is a 59.3 kb Flye dimer of it (2 × length within 0.3%, MinHash identity 0.9955). The unit
-  length-ratio rule keeps them apart, and collapsing multimers is planned for v0.4.1.
+  length-ratio rule keeps them apart, and collapsing multimers is planned for v0.4.2.
 
 ### What each environment resolves
 
