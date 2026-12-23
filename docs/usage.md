@@ -162,6 +162,11 @@ with an existing Kraken2 database:
 several flow cells gets several rows with the same `sample`, and their reads are concatenated.
 `sample` and `patient` must match `^[A-Za-z0-9][A-Za-z0-9-]*$`.
 
+**IDs that are only digits are refused.** The samplesheet check reads a value such as `1005` as a
+number, not text, and stops with `Value is [integer] but should be [string]` on every such row, before
+any task starts. Give `sample`, `patient` and `subject` at least one letter, for example `ID-1005` or
+`P1005`, as the study's metadata already writes them.
+
 `subject` is the general name of this column: the host unit a sample belongs to (a patient, an animal,
 a pen, a cage...). A samplesheet may use either `subject` or `patient` (if both are present on a row they
 must agree); below, "patient" means either. Outputs keep the name `patient`.
