@@ -4,11 +4,21 @@
 
 The primary route is the pipeline's own database mode. `--build_databases` together with
 `--db_outdir` runs only the `PREPARE_DATABASES` subworkflow: no samplesheet is read and no analysis
-is run. Pin `-r <tag>` for reproducibility:
+is run. Write the parameters to a file, `db.yaml`:
 
-    nextflow run Julio92-C/pneuma -r v0.4.1 -profile <docker|singularity> \
-      --build_databases --db_outdir /scratch/pneuma_db \
-      --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
+    # db.yaml: example releases; take the newest PlusPF date from the Kraken2 index list
+    build_databases: true
+    db_outdir: /scratch/pneuma_db
+    kraken_release: '20250402'   # Kraken2 PlusPF index of 2 April 2025
+    taxdump_month: '2025-04'     # NCBI taxdump of the same month
+
+then run it, pinning `-r <tag>` for reproducibility:
+
+    nextflow run Julio92-C/pneuma -r v0.4.1 -profile <docker|singularity> -params-file db.yaml
+
+Quote both release values so YAML keeps them as text. A parameters file is used because on Nextflow
+26.04 `--build_databases` given on the command line fails schema validation (see
+[Command-line flags on Nextflow 26.04](#command-line-flags-on-nextflow-2604)).
 
 It downloads the pinned Kraken2 PlusPF index (`--kraken_release`, see
 <https://benlangmead.github.io/aws-indexes/k2>) and NCBI taxdump (`--taxdump_month`, match the
@@ -79,7 +89,7 @@ it. Fetch it from the release tag you use (the Nextflow assets path is not stabl
 keeps per-commit clones under `~/.nextflow/assets/.repos/<org>/<repo>/clones/<sha>/`):
 
     curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.4.1/bin/prepare_databases.sh
-    bash prepare_databases.sh --outdir /scratch/pneuma_db --kraken-release <YYYYMMDD> --taxdump-month <YYYY-MM>
+    bash prepare_databases.sh --outdir /scratch/pneuma_db --kraken-release 20250402 --taxdump-month 2025-04
 
 It writes the same layout and `database_manifest.tsv` (so `--db_dir /scratch/pneuma_db` works for
 its output too), prints the five `--param` lines, and needs singularity (or apptainer, or docker) on
@@ -129,13 +139,12 @@ dates). Nextflow runs the processes on the node with Singularity, so keep the wo
     export NXF_SINGULARITY_CACHEDIR=/scratch/singularity_cache
     nextflow run Julio92-C/pneuma -r v0.4.1 -profile singularity \
       -work-dir /scratch/pneuma_db_work \
-      --build_databases --db_outdir /scratch/pneuma_db \
-      --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
+      -params-file db.yaml     # the file shown at the top of this section
 
-(With Nextflow 26.04 put the `--` parameters in a `-params-file`, see above.) With a scheduler config
-(`-c`, section 3) the download processes are submitted as separate jobs instead; run them on the node
-as above when compute nodes have no outbound internet and run Nextflow inside `tmux` or `screen` on a
-login node (so it survives a dropped connection), or use the fallback script there.
+With a scheduler config (`-c`, section 3) the download processes are submitted as separate jobs
+instead; run them on the node as above when compute nodes have no outbound internet and run Nextflow
+inside `tmux` or `screen` on a login node (so it survives a dropped connection), or use the fallback
+script there.
 
 ### Reusing an existing database
 
@@ -292,6 +301,11 @@ clone use `nextflow run . -profile ...`.
 When set (or taken from `--db_dir`), the directory is staged into each `ABRICATE_READS` task and passed as
 `abricate --datadir`. When unset, the databases bundled in the container are used.
 `--abricate_dbs` (default `card,vfdb,plasmidfinder`) is the comma-separated list of database *names* searched inside that directory.
+
+| Parameter | What it is | Example |
+| --- | --- | --- |
+| `--abricate_db` | the *directory* holding the ABRicate databases (`<db_outdir>/abricate`, with `card/`, `vfdb/`, `plasmidfinder/`) | `/scratch/pneuma_db/abricate` |
+| `--abricate_dbs` | the comma-separated database *names* searched inside that directory | `card,vfdb,plasmidfinder` (default) |
 
 ### Genomic context
 
