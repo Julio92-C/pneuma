@@ -338,7 +338,11 @@ All parameters and the outputs: [docs/usage.md](docs/usage.md#genomic-context), 
 - [x] **v0.4.0, genomic context**: plasmid / chromosomal MGE / chromosome calls for every ARG, VF and replicon hit, local assembly, mobilome (plasmid drafts, IS flanks, plasmid units), MERIDIAN hand-off table and MultiQC sections.
 - [x] **Validation on full cohorts**: four environments, 0 failed checks ([docs/validation.md](docs/validation.md)); nf-test regression tests in CI.
 - [x] **v0.4.1**: low-depth robustness (Recentrifuge on samples with no classified read, [#12](https://github.com/Julio92-C/pneuma/issues/12)), MERIDIAN v1.4.1, four public validation cohorts and a diagnosable CI timeout ([#18](https://github.com/Julio92-C/pneuma/issues/18)).
-- [ ] **v0.4.2**: plasmid units that merge Flye multimers, read-based MLST and species checks for confusable pathogens.
+- [ ] **v0.4.2**, in priority order:
+  1. the intermittent CI hang after `HIT_READS` ([#18](https://github.com/Julio92-C/pneuma/issues/18));
+  2. the Nextflow 26.04 strict-syntax note moved to the top of the README ([#36](https://github.com/Julio92-C/pneuma/issues/36));
+  3. plasmid units that merge Flye multimers, read-based MLST and species checks for confusable pathogens;
+  4. concrete example values for `--kraken_release` / `--taxdump_month` ([#33](https://github.com/Julio92-C/pneuma/issues/33)) and a table for `--abricate_db` vs `--abricate_dbs` ([#35](https://github.com/Julio92-C/pneuma/issues/35)).
 - [ ] **Spike-in benchmarks** of detection limits and context calls.
 
 ---
