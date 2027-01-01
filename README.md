@@ -50,6 +50,13 @@ from the same sample are pooled across runs and batches, and the results are han
 [MERIDIAN](https://github.com/Julio92-C/meridian) for statistics and a publication-ready report.
 Databases and tool versions are recorded in `pipeline_info/` for provenance.
 
+> [!IMPORTANT]
+> **Nextflow 26.04:** its default strict-syntax parser passes command-line values as strings, so
+> boolean and numeric flags (such as `--build_databases`, `--skip_meridian` or `--pathogens`) fail
+> schema validation with "Value is [string] but should be [boolean]". Put those parameters in a
+> `-params-file` (YAML keeps their types), or set `NXF_SYNTAX_PARSER=v1` for the run. Nextflow 25.10
+> is not affected. Details: [docs/usage.md](docs/usage.md#command-line-flags-on-nextflow-2604).
+
 ---
 
 ## 🗺️ Pipeline overview
@@ -116,9 +123,20 @@ Build the databases once, with the pipeline itself (`--build_databases`; no samp
 analysis, only the download). On an HPC cluster, write to a large scratch filesystem rather than
 your home directory (home quotas are usually small):
 
-```bash
-nextflow run Julio92-C/pneuma -r v0.4.1 -profile <docker|singularity>   --build_databases --db_outdir /scratch/pneuma_db   --kraken_release <YYYYMMDD> --taxdump_month <YYYY-MM>
+```yaml
+# db.yaml: example releases; take the newest PlusPF date from the Kraken2 index list
+build_databases: true
+db_outdir: /scratch/pneuma_db
+kraken_release: '20250402'   # Kraken2 PlusPF index of 2 April 2025
+taxdump_month: '2025-04'     # NCBI taxdump of the same month
 ```
+
+```bash
+nextflow run Julio92-C/pneuma -r v0.4.1 -profile <docker|singularity> -params-file db.yaml
+```
+
+Quote both release values so YAML keeps them as text. A parameters file works on every supported
+Nextflow version (see the Nextflow 26.04 note above).
 
 This downloads the Kraken2 PlusPF index (`--kraken_release`, see the
 [Kraken2 index list](https://benlangmead.github.io/aws-indexes/k2)), the NCBI taxdump
@@ -138,7 +156,7 @@ clones under `~/.nextflow/assets/.repos/<org>/<repo>/clones/<sha>/`, so the path
 
 ```bash
 curl -fsSL -o prepare_databases.sh https://raw.githubusercontent.com/Julio92-C/pneuma/v0.4.1/bin/prepare_databases.sh
-bash prepare_databases.sh --outdir /scratch/pneuma_db --kraken-release <YYYYMMDD> --taxdump-month <YYYY-MM>
+bash prepare_databases.sh --outdir /scratch/pneuma_db --kraken-release 20250402 --taxdump-month 2025-04
 ```
 
 It prints the `--kraken2_db`, `--taxdump`, `--host_index`, `--abricate_db` and `--database_manifest`
@@ -196,10 +214,8 @@ default branch. `--input` and `--outdir` are required for an analysis run; `--kr
 pass `--skip_meridian`. Pass pipeline parameters on the command line or with `-params-file`, not
 in a custom `-c` config (keep `-c` for executor and resource settings). See [docs/usage.md](docs/usage.md) for HPC notes.
 
-**Nextflow 26.04 note.** Its default strict-syntax parser passes command-line values as strings, so
-boolean and numeric flags (such as `--build_databases` or `--skip_meridian`) fail schema validation
-("Value is [string] but should be [boolean]"). Put those parameters in a `-params-file`, or set
-`NXF_SYNTAX_PARSER=v1` for the run; Nextflow 25.10 is not affected.
+**Nextflow 26.04:** pass boolean and numeric flags such as `--skip_meridian` in a `-params-file`
+(see the note at the top).
 
 From a development clone, replace `Julio92-C/pneuma -r v0.4.1` with `.`.
 
@@ -236,10 +252,14 @@ reference, and a small synthetic NCBI taxdump in `tests/data/taxdump`. ABRicate 
 bundled in the container (no `--abricate_db`), and MERIDIAN is skipped. Expect empty or
 near-empty taxonomy and ABRicate results.
 
-**Database parameters.** `--abricate_db` is the *directory* that holds the ABRicate databases
-(the `<db_outdir>/abricate` folder written by `--build_databases` or `prepare_databases.sh`, containing `card/`, `vfdb/`
-and `plasmidfinder/`). It is not a database name. The separate `--abricate_dbs` parameter is the
-comma-separated list of database *names* to search (default `card,vfdb,plasmidfinder`).
+**Database parameters.** Two ABRicate parameters differ by one letter:
+
+| Parameter | What it is | Example |
+| --- | --- | --- |
+| `--abricate_db` | the *directory* holding the ABRicate databases (`<db_outdir>/abricate`, with `card/`, `vfdb/`, `plasmidfinder/`) | `/scratch/pneuma_db/abricate` |
+| `--abricate_dbs` | the comma-separated database *names* searched inside that directory | `card,vfdb,plasmidfinder` (default) |
+
+`--abricate_db` is written by `--build_databases` or `prepare_databases.sh` and filled by `--db_dir`.
 
 ---
 
