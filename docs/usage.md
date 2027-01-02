@@ -165,6 +165,40 @@ with an existing Kraken2 database:
 `sha256` columns if you want it recorded.) The fallback script has the matching `--skip-kraken`,
 `--skip-taxdump`, `--skip-hostile` and `--skip-abricate` switches.
 
+### Non-human hosts
+
+By default, `--build_databases` fetches Hostile's `human-t2t-hla` index. To deplete reads from an
+animal or other non-human host, pass `--host_index` pointing to the host reference genome FASTA
+(plain `.fa`/`.fasta`/`.fna` or gzip-compressed `.fna.gz`/`.fa.gz`, or a pre-built `.mmi` index).
+When `--host_index` is a FASTA rather than a `.mmi` file, PNEUMA runs `HOSTILE_INDEX` once at run
+time to build the minimap2 index and shares that `.mmi` across every sample in the run, recording
+the supplied file's path and SHA-256 in `pipeline_info/database_manifest.tsv`.
+
+`--db_dir <db_dir>` still resolves all remaining databases (`--kraken2_db`, `--taxdump`,
+`--abricate_db`, `--genomad_db`, and optional pathogen/mobilome databases) while the explicit
+`--host_index` overrides only the human Hostile index. If you only run non-human cohorts, you can
+also add `skip_hostile_download: true` to `db.yaml` during `--build_databases`.
+
+Worked example using the chicken (*Gallus gallus*) RefSeq reference from the chicken caecum
+validation cohort (`GCF_016699485.2`, assembly `bGalGal1.mat.broiler.GRCg7b`):
+
+    # Download the RefSeq genomic FASTA (.fna.gz) into <host_dir>
+    mkdir -p <host_dir>
+    curl -fL -o <host_dir>/GCF_016699485.2_bGalGal1.mat.broiler.GRCg7b_genomic.fna.gz \
+      https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/016/699/485/GCF_016699485.2_bGalGal1.mat.broiler.GRCg7b/GCF_016699485.2_bGalGal1.mat.broiler.GRCg7b_genomic.fna.gz
+
+    # Run PNEUMA using --db_dir for the microbial databases and --host_index for the chicken genome
+    nextflow run Julio92-C/pneuma -r v0.4.1 -profile <docker|singularity> \
+      --input <samplesheet.csv> --outdir <outdir> \
+      --db_dir <db_dir> \
+      --host_index <host_dir>/GCF_016699485.2_bGalGal1.mat.broiler.GRCg7b_genomic.fna.gz \
+      --meridian_metadata <metadata.csv> --meridian_group <group_column>
+
+To find a reference genome for another host species, look up the species on
+[NCBI Datasets Genome](https://www.ncbi.nlm.nih.gov/datasets/genome/) (prefer the current RefSeq
+`GCF_*` reference assembly) and download its `*_genomic.fna.gz` file from the linked NCBI RefSeq FTP
+directory or with `datasets download genome accession <GCF_accession> --include genome`.
+
 ## 2. Samplesheet
 
 `sample,run_id,batch,site,fastq,is_control,patient` has one row per sample × run. A sample sequenced on
