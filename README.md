@@ -34,7 +34,8 @@ and re-deriving contamination and pooling decisions for every study. PNEUMA buil
 low-biomass safeguards into the workflow:
 
 - **Host depletion**: `Hostile` removes host reads before classification, so the remaining reads
-  and the depth statistics describe the microbiome rather than the host.
+  and the depth statistics describe the microbiome rather than the host (default human `human-t2t-hla`,
+  or any animal/custom host genome via `--host_index`; see [Non-human hosts](docs/usage.md#non-human-hosts)).
 - **Negative-control-aware contamination assessment**: when the samplesheet marks negative
   controls, `Recentrifuge` subtracts control taxa from the samples.
 - **Low-depth flagging**: samples with fewer than `--min_reads` reads after host removal receive a
