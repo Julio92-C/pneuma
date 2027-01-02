@@ -399,6 +399,17 @@ The tiny ABRicate fixture database in `tests/data/abricate_db/` was built with
 regenerated if the ABRicate image is bumped (the BLAST index version can change). Fixture
 provenance is listed in [tests/data/README.md](tests/data/README.md).
 
+### Contributors
+
+PNEUMA is written and maintained by [@Julio92-C](https://github.com/Julio92-C). Thank you to
+everyone who has contributed:
+
+- [@Song-d-s](https://github.com/Song-d-s): guide to the ABRicate identity and coverage thresholds ([#43](https://github.com/Julio92-C/pneuma/pull/43)).
+- [@PolishLithuanianCommonwealth](https://github.com/PolishLithuanianCommonwealth): guide to non-human hosts with `--host_index` ([#45](https://github.com/Julio92-C/pneuma/pull/45)); `pipeline_info/low_depth_samples.tsv` ([#46](https://github.com/Julio92-C/pneuma/pull/46)).
+
+Issues labelled [`good first issue`](https://github.com/Julio92-C/pneuma/labels/good%20first%20issue)
+are a good place to start.
+
 ---
 
 ## 📚 Citation

@@ -5,6 +5,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### `Added`
+
+- `pipeline_info/low_depth_samples.tsv`: one row per sample with its read count after host removal, `--min_reads` and the `LOW_DEPTH` flag ([#41](https://github.com/Julio92-C/pneuma/issues/41), [#46](https://github.com/Julio92-C/pneuma/pull/46), @PolishLithuanianCommonwealth).
+- Docs: a guide to non-human hosts with `--host_index`, with a chicken RefSeq example ([#40](https://github.com/Julio92-C/pneuma/issues/40), [#45](https://github.com/Julio92-C/pneuma/pull/45), @PolishLithuanianCommonwealth); when to change `--abricate_minid` / `--abricate_mincov` ([#42](https://github.com/Julio92-C/pneuma/issues/42), [#43](https://github.com/Julio92-C/pneuma/pull/43), @Song-d-s).
+- README: a Contributors list, and the contributors in `manifest.contributors` of `nextflow.config`.
+
 ### `Changed`
 
 - The MERIDIAN image is `ghcr.io/julio92-c/meridian:v1.4.2` (was `v1.4.1`). No reported number changes; the supplementary workbook now always has the cross-domain gene alpha p-value sheet ([meridian#18](https://github.com/Julio92-C/meridian/issues/18)), and `manifest.json` keeps panel subsections ([meridian#24](https://github.com/Julio92-C/meridian/issues/24)). Release notes: <https://github.com/Julio92-C/meridian/releases/tag/v1.4.2>.
