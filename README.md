@@ -82,7 +82,7 @@ Each subworkflow also has a module card (inputs, steps with defaults and blind s
 - **Taxonomic classification**: `Kraken2` (PlusPF index).
 - **Abundance estimation**: `Bracken`, `KrakenTools` report combination and `Krona`.
 - **Contamination assessment**: `Recentrifuge` in plain mode and, when the samplesheet marks negative controls, in control mode (negative-control subtraction).
-- **Functional profiling**: `ABRicate` on Kraken-tagged reads with `card` (AMR), `vfdb` (virulence) and `plasmidfinder` (MGE) at 80 % identity / 80 % coverage.
+- **Functional profiling**: `ABRicate` on Kraken-tagged reads with `card` (AMR), `vfdb` (virulence) and `plasmidfinder` (MGE) at 80 % identity / 80 % coverage (configurable; see [when to change `--abricate_minid` / `--abricate_mincov`](docs/usage.md#identity-and-coverage-thresholds)).
 - **Downstream analysis**: MERIDIAN config generation plus a run in the container `ghcr.io/julio92-c/meridian:v1.4.2` (diversity, differential abundance, resistome/virulome/mobilome, report).
 - Profiles: `docker`, `singularity` and `test` (add your cluster's scheduler settings with `-c`). In-pipeline database mode (`--build_databases`, then `--db_dir`) with a checksummed `database_manifest.tsv`; `bin/prepare_databases.sh` remains as a fallback.
 

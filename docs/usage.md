@@ -341,6 +341,29 @@ When set (or taken from `--db_dir`), the directory is staged into each `ABRICATE
 | `--abricate_db` | the *directory* holding the ABRicate databases (`<db_outdir>/abricate`, with `card/`, `vfdb/`, `plasmidfinder/`) | `/scratch/pneuma_db/abricate` |
 | `--abricate_dbs` | the comma-separated database *names* searched inside that directory | `card,vfdb,plasmidfinder` (default) |
 
+#### Identity and coverage thresholds
+
+`--abricate_minid` and `--abricate_mincov` (both default to `80`) set the minimum percent identity and
+minimum percent coverage passed to ABRicate. In the pipeline, the same two parameters are used by
+three steps:
+
+- read-level screening (`ABRICATE_READS` in `FUNCTIONAL_READS`),
+- genomic-context contig screening (`ABRICATE_CONTIGS` in `GENOMIC_CONTEXT`), and
+- pathogen-typing calls (`ABRICATE_VFDB` and `ABRICATE_PLASMIDFINDER` in `conf/modules.config`).
+
+Because read-level screening runs on single ONT reads, the `80` / `80` defaults favour sensitivity over
+strictness: stricter cutoffs can drop true hits on lower-accuracy single reads, while looser cutoffs
+increase false positives. For stricter reporting (for example, when reviewing AMR or virulence calls),
+raise the thresholds in a `-params-file`, which also works on Nextflow 26.04:
+
+```yaml
+abricate_minid: 90
+abricate_mincov: 90
+```
+
+Because the same parameters apply to both read-level and contig-level steps, tightening them also
+tightens `ABRICATE_CONTIGS`, `ABRICATE_VFDB`, and `ABRICATE_PLASMIDFINDER`.
+
 ### Genomic context
 
 On by default (`--genomic_context true`): every ABRicate hit on a Kraken2-classified read is placed as
