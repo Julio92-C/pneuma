@@ -66,6 +66,21 @@ workflow PREPROCESS {
         }
         .set { ch_clean }
 
+    ch_clean
+        .toSortedList { a, b -> a[0].id <=> b[0].id }
+        .flatMap { items ->
+            [ 'sample\treads_after_host_removal\tmin_reads\tlow_depth' ] +
+                items.collect { meta, _fq ->
+                    "${meta.id}\t${meta.n_reads}\t${params.min_reads}\t${meta.low_depth}".toString()
+                }
+        }
+        .collectFile(
+            name: 'low_depth_samples.tsv',
+            newLine: true,
+            sort: false,
+            storeDir: "${params.outdir}/pipeline_info"
+        )
+
     emit:
     reads    = ch_clean
     multiqc  = ch_multiqc
