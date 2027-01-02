@@ -23,6 +23,13 @@ nextflow_workflow {
             def out = workflow.out.reads.collectEntries { [ it[0].id, it[0] ] }
             assert out['EBF0-0001'].n_reads == 2 * out['SPF0-0001'].n_reads
             assert out['SPF0-0001'].low_depth == false
+            def depthTsv = path("$outputDir/pipeline_info/low_depth_samples.tsv")
+            assert depthTsv.exists()
+            def lines = depthTsv.readLines()
+            assert lines[0] == 'sample\treads_after_host_removal\tmin_reads\tlow_depth'
+            assert lines.size() == 3
+            assert lines[1] == "EBF0-0001\t${out['EBF0-0001'].n_reads}\t10\t${out['EBF0-0001'].low_depth}"
+            assert lines[2] == "SPF0-0001\t${out['SPF0-0001'].n_reads}\t10\t${out['SPF0-0001'].low_depth}"
         }
     }
 }
