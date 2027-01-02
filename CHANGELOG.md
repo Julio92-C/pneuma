@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### `Changed`
 
+- The MERIDIAN image is `ghcr.io/julio92-c/meridian:v1.4.2` (was `v1.4.1`). No reported number changes; the supplementary workbook now always has the cross-domain gene alpha p-value sheet ([meridian#18](https://github.com/Julio92-C/meridian/issues/18)), and `manifest.json` keeps panel subsections ([meridian#24](https://github.com/Julio92-C/meridian/issues/24)). Release notes: <https://github.com/Julio92-C/meridian/releases/tag/v1.4.2>.
 - Docs: the Nextflow 26.04 strict-syntax note is now at the top of the README ([#36](https://github.com/Julio92-C/pneuma/issues/36)); the database build is shown as a `-params-file` with real example releases (`kraken_release: '20250402'`, `taxdump_month: '2025-04'`) ([#33](https://github.com/Julio92-C/pneuma/issues/33)); a table separates `--abricate_db` (directory) from `--abricate_dbs` (database names) ([#35](https://github.com/Julio92-C/pneuma/issues/35)); `docs/usage.md` notes that sample, patient and subject IDs made only of digits are refused ([#38](https://github.com/Julio92-C/pneuma/pull/38)).
 
 ## v0.4.1 - 2026-12-22
